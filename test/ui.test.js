@@ -2085,6 +2085,19 @@ function check(name, actual, expected) {
       true,
       "Subtitles are waiting for Zoom Meetings and Google Chrome: none of them is playing sound yet",
     ]);
+    check("with the microphone on and the programs silent, the card says the microphone is heard and does not wait", [
+      await hero({ ...on, listen: ls({ chosen: ["Zoom Meetings"], mic: "on", quiet: true }) }),
+      sv("subs_hero_led").classList.contains("warn"),
+      sv("subs_state").textContent,
+      await hero({ ...on, listen: ls({ chosen: ["Zoom Meetings", "Google Chrome"], mic: "on", quiet: true }) }),
+      await hero({ ...on, listen: ls({ mic: "on", quiet: true }) }),
+    ], [
+      "listening to the microphone; Zoom Meetings is not playing sound yet · " + base,
+      false,
+      en.S_SUBS_LISTEN_LIVE.replace("%s", "Nemotron 3.5"),
+      "listening to the microphone; the chosen programs are not playing sound yet · " + base,
+      "listening to the microphone; no programs are chosen · " + base,
+    ]);
     w.subsState = { phase: "off" }; await w.refreshState();
     check("the translation block loses its inner lines in every design but the terminal one", [css.includes('html:not([data-skin="terminal"]) #subs_tr_lang_row{border-bottom:0}'), css.includes('html:not([data-skin="terminal"]) #p-subs #subs_who_card{border-top:0}')], [true, true]);
   }

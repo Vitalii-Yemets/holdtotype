@@ -67,6 +67,7 @@ type Status struct {
 	Running   []string
 	Listening []string
 	Waiting   bool
+	Quiet     bool
 	Mic       string
 	MicError  string
 	Captures  int
@@ -410,10 +411,13 @@ func (e *Engine) makeStatus(progs []Program, now time.Time) Status {
 	} else if !e.lastPlay.IsZero() && now.Sub(e.lastPlay) < waitHold && len(e.progs) > 0 {
 		st.Listening = append([]string(nil), e.lastList...)
 	}
-	st.Waiting = len(st.Listening) == 0
+	st.Quiet = len(st.Listening) == 0
+	st.Waiting = st.Quiet && st.Mic != MicOn
 	wait := 0
 	if st.Waiting {
 		wait = 1
+	} else if st.Quiet {
+		wait = 2
 	}
 	e.noteWaiting(wait, st.Listening)
 	return st
@@ -433,6 +437,8 @@ func (e *Engine) noteWaiting(wait int, heard []string) {
 		e.logf("listen: waiting, no program is chosen")
 	case wait == 1:
 		e.logf("listen: waiting, none of the chosen programs plays (%s)", strings.Join(e.want.Apps, ", "))
+	case wait == 2:
+		e.logf("listen: none of the chosen programs plays, the microphone is heard")
 	case first || h != "":
 		e.logf("listen: playing now: %s", h)
 	}

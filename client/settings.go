@@ -1357,7 +1357,7 @@ func settingsHTML(cfg *Config, tab string) string {
 		"langgetother": "S_LANG_GET_OTHER", "langnone": "S_LANG_NONE", "notinstsize": "S_NOT_INST_SIZE",
 		"postfind": "S_POST_FIND", "postdrop": "S_POST_DROP", "postnone": "S_POST_NONE", "postfindone": "S_POST_FIND_ONE",
 		"navlib": "S_NAV_LIBRARY", "navlangs": "S_NAV_MODELS", "navpost": "S_NAV_POST", "navsubs": "S_NAV_SUBS", "presets": "S_PRESETS",
-		"listentitle": "S_LISTEN_TITLE", "listenhead": "S_LISTEN_HEAD", "listenrefresh": "S_LISTEN_REFRESH", "listenplay": "S_LISTEN_PLAY", "listenquiet": "S_LISTEN_QUIET", "listengone": "S_LISTEN_GONE", "listenwhole": "S_LISTEN_WHOLE", "listenempty": "S_LISTEN_EMPTY", "listenwait": "S_LISTEN_WAIT", "listennone": "S_LISTEN_NONE", "listenon": "S_LISTEN_ON", "listenonall": "S_LISTEN_ON_ALL", "listenoff": "S_LISTEN_OFF", "listenoffall": "S_LISTEN_OFF_ALL", "listenoffnone": "S_LISTEN_OFF_NONE", "listenwait1": "S_LISTEN_WAIT1", "listenwaitn": "S_LISTEN_WAITN", "listenwait0": "S_LISTEN_WAIT0", "listenstate1": "S_LISTEN_STATE1", "listenstaten": "S_LISTEN_STATEN", "listenstate0": "S_LISTEN_STATE0", "listenand": "S_LISTEN_AND", "listensep": "S_LISTEN_SEP", "listenmoreon": "S_LISTEN_MORE_ON", "listenmoreoff": "S_LISTEN_MORE_OFF", "listenmorewait": "S_LISTEN_MORE_WAIT", "listenmicon": "S_LISTEN_MIC_ON", "listenmicoff": "S_LISTEN_MIC_OFF",
+		"listentitle": "S_LISTEN_TITLE", "listenhead": "S_LISTEN_HEAD", "listenrefresh": "S_LISTEN_REFRESH", "listenplay": "S_LISTEN_PLAY", "listenquiet": "S_LISTEN_QUIET", "listengone": "S_LISTEN_GONE", "listenwhole": "S_LISTEN_WHOLE", "listenempty": "S_LISTEN_EMPTY", "listenwait": "S_LISTEN_WAIT", "listennone": "S_LISTEN_NONE", "listenon": "S_LISTEN_ON", "listenonall": "S_LISTEN_ON_ALL", "listenoff": "S_LISTEN_OFF", "listenoffall": "S_LISTEN_OFF_ALL", "listenoffnone": "S_LISTEN_OFF_NONE", "listenwait1": "S_LISTEN_WAIT1", "listenwaitn": "S_LISTEN_WAITN", "listenwait0": "S_LISTEN_WAIT0", "listenstate1": "S_LISTEN_STATE1", "listenstaten": "S_LISTEN_STATEN", "listenstate0": "S_LISTEN_STATE0", "listenand": "S_LISTEN_AND", "listensep": "S_LISTEN_SEP", "listenmoreon": "S_LISTEN_MORE_ON", "listenmoreoff": "S_LISTEN_MORE_OFF", "listenmorewait": "S_LISTEN_MORE_WAIT", "listenmicon": "S_LISTEN_MIC_ON", "listenmicoff": "S_LISTEN_MIC_OFF", "listenmicq1": "S_LISTEN_MICQ1", "listenmicqn": "S_LISTEN_MICQN", "listenmicq0": "S_LISTEN_MICQ0",
 		"srclocal": "S_SRC_LOCAL", "whoq": "S_SUBS_WHO_QUALITY", "trmterms": "S_SUBS_TRM_TERMS",
 		"alllangs": "S_ALL_LANGS", "stmemnone": "S_ST_MEM_NONE", "stlang": "S_ST_LANG", "stasr": "S_ST_ASR",
 		"ston": "S_ST_ON", "stoffw": "S_ST_OFF_W", "stonf": "S_ST_ON_F", "stofff": "S_ST_OFF_F", "stactive": "S_ST_ACTIVE",
@@ -4508,6 +4508,10 @@ function listenHeroLine(st, base){
   if(ls.waiting){
     if(!chosen.length) return fmtText(L.listenwait0, L.navsubs);
     return fmtText(chosen.length === 1 ? L.listenwait1 : L.listenwaitn, listenNames(chosen, false, "wait"));
+  }
+  if(ls.quiet && mic){
+    if(!chosen.length) return L.listenmicq0 + " · " + base;
+    return (chosen.length === 1 ? fmtText(L.listenmicq1, chosen[0]) : L.listenmicqn) + " · " + base;
   }
   return fmtText(L.listenon, listenNames(playing, mic, "on")) + " · " + base;
 }

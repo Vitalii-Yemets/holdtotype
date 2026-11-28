@@ -364,6 +364,31 @@ func TestEngineMicrophoneFailureDoesNotStopTheRest(t *testing.T) {
 	}
 }
 
+func TestEngineDoesNotWaitWhileTheMicrophoneIsHeard(t *testing.T) {
+	sys := newFakeSys()
+	sys.sessions = nil
+	c := newClock()
+	var lg logs
+	e, err := NewEngine(sys, rate, Want{Apps: Apps{"chrome.exe"}, Mic: true}, lg.f, c.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	if st := e.Status(); st.Waiting || !st.Quiet || st.Mic != MicOn {
+		t.Fatalf("with the microphone heard subtitles do not wait, the programs are only quiet: %+v", st)
+	}
+	if !lg.has("none of the chosen programs plays, the microphone is heard") || lg.has("waiting") {
+		t.Fatalf("logs %q", lg.lines)
+	}
+	sys.micErr = errors.New("busy")
+	sys.mic.dead = true
+	c.t = c.t.Add(time.Second)
+	e.Scan()
+	if st := e.Status(); !st.Waiting || st.Mic != MicFailed {
+		t.Fatalf("a microphone that is not heard leaves them waiting: %+v", st)
+	}
+}
+
 func TestEngineReopensTheMicrophone(t *testing.T) {
 	sys := newFakeSys()
 	c := newClock()

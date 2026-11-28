@@ -393,6 +393,7 @@ type listenState struct {
 	Chosen  []string `json:"chosen"`
 	Playing []string `json:"playing"`
 	Waiting bool     `json:"waiting"`
+	Quiet   bool     `json:"quiet"`
 }
 
 var (
@@ -453,7 +454,7 @@ func listenStateOf(cfg *Config, st *listen.Status) listenState {
 		}
 		return ls
 	}
-	ls.Whole, ls.Mic, ls.Waiting = st.Whole, st.Mic, st.Waiting
+	ls.Whole, ls.Mic, ls.Waiting, ls.Quiet = st.Whole, st.Mic, st.Waiting, st.Quiet
 	if !st.Whole {
 		ls.Chosen = listenNamesOf(st.Chosen)
 		ls.Playing = listenNamesOf(st.Listening)
