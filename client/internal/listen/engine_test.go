@@ -364,6 +364,24 @@ func TestEngineMicrophoneFailureDoesNotStopTheRest(t *testing.T) {
 	}
 }
 
+func TestEngineReopensTheMicrophone(t *testing.T) {
+	sys := newFakeSys()
+	c := newClock()
+	e, err := NewEngine(sys, rate, Want{Apps: Apps{"chrome.exe"}, Mic: true}, nil, c.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	first := sys.mic
+	e.ReopenMic()
+	if !first.closed || sys.mic == first || sys.micOpens != 2 || e.Status().Mic != MicOn {
+		t.Fatal("reopening closes the old microphone and opens the new one at once")
+	}
+	if sys.caps[20].closed {
+		t.Fatal("the programs are not touched")
+	}
+}
+
 func TestEngineRetriesAProgramThatFailedLater(t *testing.T) {
 	sys := newFakeSys()
 	sys.progErr[20] = errors.New("access denied")

@@ -24,6 +24,8 @@ const (
 	subPhaseLoading = iota
 	subPhaseListening
 	subPhaseRestarting
+	subPhaseWaiting
+	subPhaseApps
 )
 
 const (
@@ -803,6 +805,10 @@ func swPhaseText(phase int) string {
 		return tr("sub.loading")
 	case subPhaseRestarting:
 		return tr("sub.restarting")
+	case subPhaseWaiting:
+		return tr("sub.waiting")
+	case subPhaseApps:
+		return tr("sub.listening.apps")
 	}
 	return tr("sub.listening")
 }
@@ -866,7 +872,7 @@ func (sw *subWindow) render(hwnd, hdc uintptr) {
 	head := px(look.header)
 	cy := head / 2
 	dot := colDot
-	if phase != subPhaseListening {
+	if phase != subPhaseListening && phase != subPhaseApps {
 		dot = colAmber
 	}
 	core := int32(float64(px(look.dotR)) * look.dotRest)

@@ -79,6 +79,14 @@ func runListenCheck(args []string) {
 		time.Sleep(200 * time.Millisecond)
 	}
 	log.Printf("listencheck: reading the levels took %s", strings.Join(times, ", "))
+	start = time.Now()
+	page := listenPageJSON(cfg.SubtitlesApps, false)
+	log.Printf("listencheck: the list for the settings page: %d bytes in %d ms", len(page), time.Since(start).Milliseconds())
+	start = time.Now()
+	lv := listenLevelsJSON()
+	log.Printf("listencheck: the levels for the settings page: %s in %d ms", lv, time.Since(start).Milliseconds())
+	st := listenStateOf(cfg, nil)
+	log.Printf("listencheck: the subtitles card without a run: whole %v, capable %v, microphone %s, chosen %q", st.Whole, st.Capable, st.Mic, st.Chosen)
 	log.Printf("listencheck: done")
 }
 

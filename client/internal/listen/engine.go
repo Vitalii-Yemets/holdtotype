@@ -549,6 +549,22 @@ func (e *Engine) Clipped() int64 {
 	return e.mix.Clipped()
 }
 
+func (e *Engine) ReopenMic() {
+	e.mu.Lock()
+	m := e.mic
+	e.mic = nil
+	e.micErr = ""
+	e.micTried = time.Time{}
+	if m != nil && e.mix != nil {
+		e.mix.Remove("mic")
+	}
+	e.mu.Unlock()
+	if m != nil {
+		m.Close()
+	}
+	e.Scan()
+}
+
 func (e *Engine) Close() {
 	e.mu.Lock()
 	if e.closed {

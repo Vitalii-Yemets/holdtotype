@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -24,8 +25,25 @@ const (
 )
 
 type listenSys struct {
+	mu    sync.Mutex
 	micID string
 	root  string
+}
+
+func (s *listenSys) mic() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.micID
+}
+
+func (s *listenSys) setMic(id string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.micID == id {
+		return false
+	}
+	s.micID = id
+	return true
 }
 
 func newListenSys(cfg *Config) *listenSys {
@@ -53,7 +71,7 @@ func (s *listenSys) OpenWhole() (listen.Capture, error) {
 	return &wholeCapture{l: l}, nil
 }
 
-func (s *listenSys) OpenMic() (listen.Capture, error) { return openMicCapture(s.micID) }
+func (s *listenSys) OpenMic() (listen.Capture, error) { return openMicCapture(s.mic()) }
 
 type wholeCapture struct{ l *loopback }
 
@@ -198,7 +216,10 @@ func listenWant(cfg *Config) listen.Want {
 	return w
 }
 
-type engineSound struct{ e *listen.Engine }
+type engineSound struct {
+	e   *listen.Engine
+	sys *listenSys
+}
 
 func openListenSound(sys listen.System, want listen.Want) (*engineSound, error) {
 	e, err := listen.NewEngine(sys, sampleRate, want, log.Printf, nil)
@@ -209,7 +230,21 @@ func openListenSound(sys listen.System, want listen.Want) (*engineSound, error) 
 	if !want.Plain() {
 		log.Printf("listen: subtitles listen to %s", want)
 	}
-	return &engineSound{e: e}, nil
+	es := &engineSound{e: e}
+	if ls, ok := sys.(*listenSys); ok {
+		es.sys = ls
+	}
+	return es, nil
+}
+
+func (s *engineSound) setMic(id string) {
+	if s.sys == nil || !s.sys.setMic(id) {
+		return
+	}
+	if s.e.Want().Mic {
+		log.Printf("listen: the microphone for dictation changed, subtitles hear the new one")
+		s.e.ReopenMic()
+	}
 }
 
 func (s *engineSound) take() []byte          { return s.e.Take() }
@@ -348,4 +383,137 @@ func sortedKeys(m map[string]float32) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+type listenState struct {
+	Source  string   `json:"source"`
+	Whole   bool     `json:"whole"`
+	Capable bool     `json:"capable"`
+	Mic     string   `json:"mic"`
+	Chosen  []string `json:"chosen"`
+	Playing []string `json:"playing"`
+	Waiting bool     `json:"waiting"`
+}
+
+var (
+	nameLooked   = map[string]time.Time{}
+	nameLookedMu sync.Mutex
+)
+
+func listenDisplayName(file string) string {
+	key := strings.ToLower(file)
+	knownMu.Lock()
+	n, ok := knownNames[key]
+	knownMu.Unlock()
+	if ok {
+		return n
+	}
+	nameLookedMu.Lock()
+	at, tried := nameLooked[key]
+	if !tried || time.Since(at) > 30*time.Second {
+		nameLooked[key] = time.Now()
+		tried = false
+	}
+	nameLookedMu.Unlock()
+	if !tried {
+		if t, err := winaudio.Processes(); err == nil {
+			for _, p := range t {
+				if strings.EqualFold(listen.FileOf(p.Path), file) && strings.ContainsAny(p.Path, `\/`) {
+					name := listenNames.Name(p.Path)
+					knownMu.Lock()
+					knownNames[key] = name
+					knownMu.Unlock()
+					return name
+				}
+			}
+		}
+	}
+	return appname.FileName(file)
+}
+
+func listenNamesOf(files []string) []string {
+	out := make([]string, 0, len(files))
+	for _, f := range files {
+		out = append(out, listenDisplayName(f))
+	}
+	return out
+}
+
+func listenStateOf(cfg *Config, st *listen.Status) listenState {
+	capable := listenCapable(false) == nil
+	ls := listenState{Source: string(listen.CleanSource(string(cfg.SubtitlesSource))), Capable: capable, Chosen: []string{}, Playing: []string{}}
+	if st == nil {
+		ls.Whole = !cfg.SubtitlesSource.Apps() || !capable
+		ls.Mic = listen.MicOff
+		if cfg.SubtitlesMic {
+			ls.Mic = listen.MicOn
+		}
+		if !ls.Whole {
+			ls.Chosen = listenNamesOf(cfg.SubtitlesApps)
+		}
+		return ls
+	}
+	ls.Whole, ls.Mic, ls.Waiting = st.Whole, st.Mic, st.Waiting
+	if !st.Whole {
+		ls.Chosen = listenNamesOf(st.Chosen)
+		ls.Playing = listenNamesOf(st.Listening)
+	}
+	return ls
+}
+
+type listenPage struct {
+	Capable  bool         `json:"capable"`
+	Reason   string       `json:"reason,omitempty"`
+	Programs []listenItem `json:"programs"`
+	Error    string       `json:"error,omitempty"`
+}
+
+func listenPageJSON(apps listen.Apps, fresh bool) string {
+	out := listenPage{Programs: []listenItem{}}
+	if err := listenCapable(fresh); err != nil {
+		out.Reason = err.Error()
+	} else {
+		out.Capable = true
+	}
+	items, err := listenPrograms(apps, true)
+	if err != nil {
+		out.Error = err.Error()
+	} else {
+		out.Programs = items
+	}
+	b, _ := json.Marshal(out)
+	return string(b)
+}
+
+type listenLevel struct {
+	Level  float32 `json:"l"`
+	Active bool    `json:"a"`
+}
+
+var (
+	levelMu    sync.Mutex
+	levelTable listen.Table
+	levelAt    time.Time
+)
+
+func listenLevelsJSON() string {
+	sys := &listenSys{root: winaudio.SystemRoot()}
+	levelMu.Lock()
+	if levelTable == nil || time.Since(levelAt) > 2*time.Second {
+		if t, err := sys.Processes(); err == nil {
+			levelTable, levelAt = t, time.Now()
+		}
+	}
+	t := levelTable
+	levelMu.Unlock()
+	sessions, err := winaudio.Levels()
+	if err != nil || t == nil {
+		return "{}"
+	}
+	out := map[string]listenLevel{}
+	for _, p := range sys.Rule().Programs(t, sessions, sys.Self()) {
+		out[strings.ToLower(p.File)] = listenLevel{Level: p.Level, Active: p.Active}
+	}
+	b, _ := json.Marshal(out)
+	return string(b)
 }

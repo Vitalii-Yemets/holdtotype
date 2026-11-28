@@ -342,7 +342,22 @@ func (r *subRun) failure() string {
 
 func (r *subRun) setPhase(p int) { r.phase.Store(int32(p)) }
 
-func (r *subRun) windowPhase() int { return int(r.phase.Load()) }
+func (r *subRun) windowPhase() int {
+	p := int(r.phase.Load())
+	if p != subPhaseListening {
+		return p
+	}
+	if es, ok := r.cap.(*engineSound); ok {
+		st := es.status()
+		if st.Waiting {
+			return subPhaseWaiting
+		}
+		if !st.Whole {
+			return subPhaseApps
+		}
+	}
+	return p
+}
 
 func (r *subRun) windowLines() []subtitles.Row {
 	return r.board.Tail(swKeepRunes).Rows()
@@ -2201,6 +2216,7 @@ func (a *App) subtitlesConfigChanged() {
 		r.restart(t)
 	}
 	if es, ok := r.cap.(*engineSound); ok {
+		es.setMic(cfg.MicDevice)
 		if err := es.set(listenWant(cfg)); err != nil {
 			log.Printf("listen: the new choice cannot be heard: %v", err)
 		}
@@ -2473,21 +2489,29 @@ func openTranscriptsFolder() {
 }
 
 type subState struct {
-	Phase string `json:"phase"`
-	Mode  string `json:"mode"`
-	Model string `json:"model"`
-	Lang  string `json:"lang"`
+	Phase  string      `json:"phase"`
+	Mode   string      `json:"mode"`
+	Model  string      `json:"model"`
+	Lang   string      `json:"lang"`
+	Listen listenState `json:"listen"`
 }
 
 func (a *App) subtitlesState() subState {
 	a.subMu.Lock()
 	r := a.sub
 	a.subMu.Unlock()
+	cfg := a.snapshot()
 	if r == nil {
-		return subState{Phase: "off"}
+		return subState{Phase: "off", Listen: listenStateOf(cfg, nil)}
 	}
 	t := r.target()
 	st := subState{Mode: t.mode, Model: t.name, Lang: t.lang}
+	if es, ok := r.cap.(*engineSound); ok {
+		ls := es.status()
+		st.Listen = listenStateOf(cfg, &ls)
+	} else {
+		st.Listen = listenStateOf(cfg, nil)
+	}
 	switch r.windowPhase() {
 	case subPhaseLoading:
 		st.Phase = "loading"
