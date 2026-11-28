@@ -7,6 +7,7 @@ import (
 	"holdtotype/internal/history"
 	"holdtotype/internal/hotkeys"
 	"holdtotype/internal/idleunload"
+	"holdtotype/internal/listen"
 	"holdtotype/internal/mojibake"
 	"holdtotype/internal/ovplace"
 	"holdtotype/internal/preset"
@@ -181,6 +182,10 @@ type Config struct {
 	SubtitlesPairs           []string `json:"subtitles_pairs"`
 	TranslatePort            int      `json:"translate_port"`
 
+	SubtitlesSource listen.Source `json:"subtitles_source"`
+	SubtitlesApps   listen.Apps   `json:"subtitles_apps"`
+	SubtitlesMic    listen.Flag   `json:"subtitles_mic"`
+
 	CanaryTarget string `json:"-"`
 }
 
@@ -283,6 +288,8 @@ func defaultConfig() *Config {
 		SubtitlesTopic:    true,
 		SubtitlesSentenceDraft: true,
 		TranslatePort:     defaultTranslatePort,
+		SubtitlesSource:   listen.SourceAll,
+		SubtitlesApps:     listen.Apps{},
 	}
 }
 
@@ -740,6 +747,8 @@ func cleanSubtitles(cfg *Config) bool {
 	if cfg.TranslatePort <= 0 || cfg.TranslatePort > 65535 {
 		cfg.TranslatePort = defaultTranslatePort
 	}
+	cfg.SubtitlesSource = listen.CleanSource(string(cfg.SubtitlesSource))
+	cfg.SubtitlesApps = listen.CleanApps(cfg.SubtitlesApps)
 	if cfg.SubtitlesLines < minSubtitlesLines || cfg.SubtitlesLines > maxSubtitlesLines {
 		cfg.SubtitlesLines = defaultSubtitlesLines
 	}
