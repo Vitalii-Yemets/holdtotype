@@ -1,9 +1,6 @@
 package listen
 
-import (
-	"reflect"
-	"testing"
-)
+import "testing"
 
 const (
 	pf  = `C:\Program Files\`
@@ -35,9 +32,6 @@ func TestRootOfABrowser(t *testing.T) {
 			t.Fatalf("root of %d is %d, want the browser 5000", pid, got)
 		}
 	}
-	if got := rule.Roots(tb, "chrome.exe", 0); !reflect.DeepEqual(got, []uint32{5000}) {
-		t.Fatalf("roots %v", got)
-	}
 }
 
 func TestRootOfAWebViewHost(t *testing.T) {
@@ -55,7 +49,7 @@ func TestRootOfAWebViewHost(t *testing.T) {
 		t.Fatalf("the web view's sound belongs to %d, want the host program 7000", got)
 	}
 	progs := rule.Programs(tb, []Session{{PID: 7120, Active: true, Peak: 0.4}, {PID: 7110, Peak: 0.1}}, 1)
-	if len(progs) != 1 || progs[0].File != "ms-teams.exe" || !progs[0].Active || progs[0].Level != 0.4 || !reflect.DeepEqual(progs[0].Roots, []uint32{7000}) {
+	if len(progs) != 1 || progs[0].File != "ms-teams.exe" || progs[0].Path != teams || !progs[0].Active || progs[0].Level != 0.4 {
 		t.Fatalf("programs %+v", progs)
 	}
 }
@@ -101,11 +95,8 @@ func TestTwoCopiesOfOneProgram(t *testing.T) {
 	if rule.Root(tb, 101) != 100 || rule.Root(tb, 201) != 200 {
 		t.Fatal("each copy is its own tree")
 	}
-	if got := rule.Roots(tb, "FIREFOX.EXE", 0); !reflect.DeepEqual(got, []uint32{100, 200}) {
-		t.Fatalf("roots %v, want both copies", got)
-	}
 	progs := rule.Programs(tb, []Session{{PID: 201, Active: true}, {PID: 101}}, 0)
-	if len(progs) != 1 || !reflect.DeepEqual(progs[0].Roots, []uint32{100, 200}) || progs[0].State() != StatePlay {
+	if len(progs) != 1 || progs[0].File != "firefox.exe" || progs[0].State() != StatePlay {
 		t.Fatalf("both copies make one program: %+v", progs)
 	}
 }
@@ -150,11 +141,8 @@ func TestOwnProcessIsLeftOut(t *testing.T) {
 		Proc{PID: 77, Parent: 4000, Path: me, Start: 20},
 		Proc{PID: 78, Parent: 4000, Path: me, Start: 30},
 	)
-	if got := rule.Roots(tb, "holdtotype.exe", 77); !reflect.DeepEqual(got, []uint32{78}) {
-		t.Fatalf("roots %v, the own process must be left out", got)
-	}
 	progs := rule.Programs(tb, []Session{{PID: 77, Active: true}, {PID: 78}}, 77)
-	if len(progs) != 1 || progs[0].Active || !reflect.DeepEqual(progs[0].Roots, []uint32{78}) {
+	if len(progs) != 1 || progs[0].Active || progs[0].State() != StateQuiet {
 		t.Fatalf("programs %+v", progs)
 	}
 }

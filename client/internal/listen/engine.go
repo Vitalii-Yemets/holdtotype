@@ -71,6 +71,7 @@ type Status struct {
 	Mic       string
 	MicError  string
 	Captures  int
+	Together  []Together
 }
 
 type progCap struct {
@@ -102,6 +103,12 @@ type Engine struct {
 	lastHeard string
 	lastPlay  time.Time
 	lastList  []string
+	scanMu    sync.Mutex
+	mem       []Remembered
+	seen      []Program
+	together  []Together
+	heardWith map[string]Together
+	badRead   string
 
 	stopCh chan struct{}
 	runs   sync.Once
@@ -215,67 +222,119 @@ func (e *Engine) Want() Want {
 	return e.want
 }
 
+type moved struct {
+	pc   *progCap
+	to   uint32
+	file string
+}
+
+func (e *Engine) unhear(pid uint32) *progCap {
+	pc := e.progs[pid]
+	delete(e.progs, pid)
+	if e.mix != nil {
+		e.mix.Remove(pc.id)
+	}
+	return pc
+}
+
+func (e *Engine) read(w Want, mem []Remembered, skip map[uint32]bool) ([]Program, Plan, bool) {
+	t, err := e.sys.Processes()
+	if err != nil {
+		e.noteBadRead("the process list cannot be read", err)
+		return nil, Plan{}, false
+	}
+	s, err := e.sys.Sessions()
+	if err != nil {
+		e.noteBadRead("the sound sessions cannot be read", err)
+		return nil, Plan{}, false
+	}
+	e.badRead = ""
+	rule := e.sys.Rule()
+	self := e.sys.Self()
+	return rule.Programs(t, s, self), rule.Plan(t, s, w.Apps, self, mem, skip), true
+}
+
+func (e *Engine) noteBadRead(what string, err error) {
+	if e.badRead == what {
+		return
+	}
+	e.badRead = what
+	e.logf("listen: %s, the programs stay heard as they are until it can: %v", what, err)
+}
+
 func (e *Engine) Scan() {
+	e.scanMu.Lock()
+	defer e.scanMu.Unlock()
 	e.mu.Lock()
 	if e.closed {
 		e.mu.Unlock()
 		return
 	}
 	w := e.want
+	now := e.now()
+	mem := e.mem
+	skip := map[uint32]bool{}
+	for pid, at := range e.failed {
+		if now.Sub(at) < retryAfter {
+			skip[pid] = true
+		}
+	}
 	e.mu.Unlock()
 
-	var table Table
-	var sessions []Session
+	read := true
 	var progs []Program
-	wantRoots := map[uint32]string{}
-	rule := e.sys.Rule()
-	self := e.sys.Self()
+	var plan Plan
 	if !w.Whole {
-		t, err := e.sys.Processes()
-		if err != nil {
-			e.logf("listen: the process list cannot be read: %v", err)
-		}
-		table = t
-		s, err := e.sys.Sessions()
-		if err != nil {
-			e.logf("listen: the sound sessions cannot be read: %v", err)
-		}
-		sessions = s
-		progs = rule.Programs(table, sessions, self)
-		for _, app := range w.Apps {
-			for _, pid := range rule.Roots(table, app, self) {
-				wantRoots[pid] = FileOf(table[pid].Path)
-			}
-		}
+		progs, plan, read = e.read(w, mem, skip)
 	}
 
-	now := e.now()
 	e.mu.Lock()
 	var drop []*progCap
-	for pid, pc := range e.progs {
-		if _, keep := wantRoots[pid]; keep && pc.cap.Alive() {
-			continue
-		}
-		drop = append(drop, pc)
-		delete(e.progs, pid)
-		if e.mix != nil {
-			e.mix.Remove(pc.id)
-		}
-	}
+	var shift []moved
 	var open []uint32
-	for pid := range wantRoots {
-		if _, have := e.progs[pid]; have {
-			continue
+	files := map[uint32]string{}
+	pending := map[uint32]uint32{}
+	if read {
+		for _, tg := range plan.Targets {
+			files[tg.PID] = tg.File
 		}
-		if at, bad := e.failed[pid]; bad && now.Sub(at) < retryAfter {
-			continue
+		for pid, pc := range e.progs {
+			if !pc.cap.Alive() {
+				drop = append(drop, e.unhear(pid))
+			}
 		}
-		open = append(open, pid)
-	}
-	for pid := range e.failed {
-		if _, still := wantRoots[pid]; !still {
-			delete(e.failed, pid)
+		for pid := range files {
+			if _, have := e.progs[pid]; !have {
+				open = append(open, pid)
+			}
 		}
+		for pid := range e.progs {
+			if _, keep := files[pid]; keep {
+				continue
+			}
+			out, inside := plan.Within[pid]
+			_, outHeard := e.progs[out]
+			switch {
+			case inside && outHeard:
+				shift = append(shift, moved{pc: e.unhear(pid), to: out, file: files[out]})
+			case inside:
+				pending[pid] = out
+			default:
+				drop = append(drop, e.unhear(pid))
+			}
+		}
+		remembered := map[uint32]bool{}
+		for _, m := range plan.Remember {
+			remembered[m.PID] = true
+		}
+		for pid := range e.failed {
+			if !remembered[pid] {
+				delete(e.failed, pid)
+			}
+		}
+		e.mem = plan.Remember
+		e.seen = progs
+		e.together = pairs(plan.Together)
 	}
 	var dropMic Capture
 	openMic := false
@@ -303,9 +362,14 @@ func (e *Engine) Scan() {
 	}
 	e.mu.Unlock()
 
+	sort.Slice(drop, func(i, j int) bool { return drop[i].id < drop[j].id })
 	for _, pc := range drop {
 		pc.cap.Close()
 		e.logf("listen: %s (process %s) is no longer heard", pc.file, strings.TrimPrefix(pc.id, "p"))
+	}
+	for _, m := range shift {
+		m.pc.cap.Close()
+		e.logShift(m)
 	}
 	if dropMic != nil {
 		dropMic.Close()
@@ -318,7 +382,7 @@ func (e *Engine) Scan() {
 			e.mu.Lock()
 			e.failed[pid] = now
 			e.mu.Unlock()
-			e.logf("listen: %s (process %d) cannot be listened to: %v", wantRoots[pid], pid, err)
+			e.logf("listen: %s (process %d) cannot be listened to: %v", files[pid], pid, err)
 			continue
 		}
 		opened[pid] = c
@@ -335,8 +399,8 @@ func (e *Engine) Scan() {
 	}
 
 	e.mu.Lock()
-	defer e.mu.Unlock()
 	if e.closed {
+		e.mu.Unlock()
 		for _, c := range opened {
 			c.Close()
 		}
@@ -345,14 +409,26 @@ func (e *Engine) Scan() {
 		}
 		return
 	}
-	for pid, c := range opened {
-		pc := &progCap{file: wantRoots[pid], id: fmt.Sprintf("p%d", pid), cap: c}
+	for _, pid := range open {
+		c, ok := opened[pid]
+		if !ok {
+			continue
+		}
+		pc := &progCap{file: files[pid], id: fmt.Sprintf("p%d", pid), cap: c}
 		e.progs[pid] = pc
 		e.opens++
 		if e.mix != nil {
 			e.mix.Add(pc.id)
 		}
 		e.logf("listen: %s (process %d) is heard", pc.file, pid)
+	}
+	var later []moved
+	for pid, out := range pending {
+		_, heard := e.progs[out]
+		_, still := e.progs[pid]
+		if heard && still {
+			later = append(later, moved{pc: e.unhear(pid), to: out, file: files[out]})
+		}
 	}
 	if openMic {
 		if micErr != nil {
@@ -368,12 +444,55 @@ func (e *Engine) Scan() {
 			mic.Close()
 		}
 	}
-	e.status = e.makeStatus(progs, now)
+	if w.Whole {
+		e.heardWith = nil
+	} else if read {
+		e.noteTogether()
+	}
+	e.status = e.makeStatus(e.seen, now)
+	e.mu.Unlock()
+	sort.Slice(later, func(i, j int) bool { return later[i].pc.id < later[j].pc.id })
+	for _, m := range later {
+		m.pc.cap.Close()
+		e.logShift(m)
+	}
+}
+
+func (e *Engine) logShift(m moved) {
+	e.logf("listen: %s is now heard through process %d of %s, which gives the sound of process %s too", m.pc.file, m.to, m.file, strings.TrimPrefix(m.pc.id, "p"))
+}
+
+func (e *Engine) noteTogether() {
+	now := map[string]Together{}
+	var keys []string
+	for _, x := range e.together {
+		k := strings.ToLower(x.File + "|" + x.With)
+		now[k] = x
+		keys = append(keys, k)
+	}
+	for _, k := range keys {
+		if _, had := e.heardWith[k]; !had {
+			x := now[k]
+			e.logf("listen: %s is heard together with %s: it was started, directly or through other programs, by process %d of %s, and Windows gives the sound of a process together with the sound of the processes it started", x.File, x.With, x.Through, x.With)
+		}
+	}
+	var gone []string
+	for k := range e.heardWith {
+		if _, still := now[k]; !still {
+			gone = append(gone, k)
+		}
+	}
+	sort.Strings(gone)
+	for _, k := range gone {
+		x := e.heardWith[k]
+		e.logf("listen: %s is no longer heard together with %s", x.File, x.With)
+	}
+	e.heardWith = now
 }
 
 func (e *Engine) makeStatus(progs []Program, now time.Time) Status {
 	w := e.want
-	st := Status{Whole: w.Whole, Chosen: append([]string(nil), w.Apps...), Captures: len(e.progs)}
+	st := Status{Whole: w.Whole, Chosen: append([]string(nil), w.Apps...), Captures: len(e.progs), Together: append([]Together(nil), e.together...)}
 	switch {
 	case !w.Mic:
 		st.Mic = MicOff
@@ -460,6 +579,7 @@ func (e *Engine) Status() Status {
 	st.Chosen = append([]string(nil), st.Chosen...)
 	st.Running = append([]string(nil), st.Running...)
 	st.Listening = append([]string(nil), st.Listening...)
+	st.Together = append([]Together(nil), st.Together...)
 	return st
 }
 

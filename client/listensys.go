@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	listenScanEvery = time.Second
+	listenScanEvery = 500 * time.Millisecond
 	listenProbeKeep = 10 * time.Minute
 	micDeadAfter    = 3 * time.Second
 )

@@ -104,20 +104,6 @@ func (r Rule) Root(t Table, pid uint32) uint32 {
 	}
 }
 
-func (r Rule) Roots(t Table, file string, self uint32) []uint32 {
-	var out []uint32
-	for pid, p := range t {
-		if pid == 0 || pid == self || !strings.EqualFold(FileOf(p.Path), file) {
-			continue
-		}
-		if r.Root(t, pid) == pid {
-			out = append(out, pid)
-		}
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
-	return out
-}
-
 type Session struct {
 	PID    uint32
 	Active bool
@@ -127,7 +113,6 @@ type Session struct {
 type Program struct {
 	File    string
 	Path    string
-	Roots   []uint32
 	Active  bool
 	Level   float32
 	Running bool
@@ -153,30 +138,17 @@ func (r Rule) Programs(t Table, sessions []Session, self uint32) []Program {
 	byFile := map[string]*Program{}
 	var order []string
 	for _, s := range sessions {
-		if s.PID == 0 || s.PID == self {
-			continue
-		}
-		root := r.Root(t, s.PID)
-		if root == self {
-			continue
-		}
-		rp, ok := t[root]
+		rp, ok := r.program(t, s.PID, self)
 		if !ok {
 			continue
 		}
 		file := FileOf(rp.Path)
-		if file == "" {
-			continue
-		}
 		k := strings.ToLower(file)
 		p := byFile[k]
 		if p == nil {
 			p = &Program{File: file, Path: rp.Path, Running: true}
 			byFile[k] = p
 			order = append(order, k)
-		}
-		if !hasPID(p.Roots, root) {
-			p.Roots = append(p.Roots, root)
 		}
 		if s.Active {
 			p.Active = true
@@ -187,9 +159,7 @@ func (r Rule) Programs(t Table, sessions []Session, self uint32) []Program {
 	}
 	out := make([]Program, 0, len(order))
 	for _, k := range order {
-		p := byFile[k]
-		sort.Slice(p.Roots, func(i, j int) bool { return p.Roots[i] < p.Roots[j] })
-		out = append(out, *p)
+		out = append(out, *byFile[k])
 	}
 	sort.SliceStable(out, func(i, j int) bool { return strings.ToLower(out[i].File) < strings.ToLower(out[j].File) })
 	return out
@@ -210,13 +180,4 @@ func WithRemembered(progs []Program, apps Apps) []Program {
 		}
 	}
 	return out
-}
-
-func hasPID(list []uint32, pid uint32) bool {
-	for _, x := range list {
-		if x == pid {
-			return true
-		}
-	}
-	return false
 }
