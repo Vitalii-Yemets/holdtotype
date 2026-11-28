@@ -101,3 +101,41 @@ func TestCleanSource(t *testing.T) {
 		t.Fatal("Apps() is wrong")
 	}
 }
+
+func TestAppPathsAreKeptForChosenProgramsOnly(t *testing.T) {
+	var c struct {
+		Paths AppPaths `json:"subtitles_app_paths"`
+		Other int      `json:"other"`
+	}
+	in := `{"subtitles_app_paths":{"zoom.exe":"C:\\Users\\u\\AppData\\Roaming\\Zoom\\bin\\Zoom.exe","chrome.exe":"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe","slack.exe":"relative\\slack.exe","teams.exe":"C:\\x\\other.exe","bad.exe":7},"other":3}`
+	if err := json.Unmarshal([]byte(in), &c); err != nil || c.Other != 3 {
+		t.Fatalf("read %v %+v", err, c)
+	}
+	if c.Paths.Path("Zoom.exe") != `C:\Users\u\AppData\Roaming\Zoom\bin\Zoom.exe` {
+		t.Fatal("a stored path is found by the file name without case")
+	}
+	if c.Paths.Path("slack.exe") != "" || c.Paths.Path("teams.exe") != "" || c.Paths.Path("bad.exe") != "" {
+		t.Fatal("a relative path, a path to another file or a broken value is not a path")
+	}
+	seen := map[string]string{"msedge.exe": `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, "chrome.exe": `D:\Chrome\chrome.exe`}
+	kept := KeepPaths(Apps{"Zoom.exe", "chrome.exe", "msedge.exe", "spotify.exe"}, c.Paths, seen)
+	want := AppPaths{"zoom.exe": `C:\Users\u\AppData\Roaming\Zoom\bin\Zoom.exe`, "chrome.exe": `D:\Chrome\chrome.exe`, "msedge.exe": `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`}
+	if !reflect.DeepEqual(kept, want) {
+		t.Fatalf("kept %q, want %q: the path seen now wins, a stored one stays, an unknown one is not made up", kept, want)
+	}
+	if got := KeepPaths(Apps{"msedge.exe"}, kept, nil); !reflect.DeepEqual(got, AppPaths{"msedge.exe": want["msedge.exe"]}) {
+		t.Fatalf("a program switched off loses its path: %q", got)
+	}
+	var broken struct {
+		Paths AppPaths `json:"subtitles_app_paths"`
+	}
+	if err := json.Unmarshal([]byte(`{"subtitles_app_paths":["x"]}`), &broken); err != nil || len(broken.Paths) != 0 {
+		t.Fatal("a broken value becomes an empty map without rejecting the config")
+	}
+	out, _ := json.Marshal(struct {
+		P AppPaths `json:"p"`
+	}{})
+	if string(out) != `{"p":{}}` {
+		t.Fatalf("written %s", out)
+	}
+}

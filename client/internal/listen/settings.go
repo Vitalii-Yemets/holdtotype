@@ -116,3 +116,63 @@ func FileOf(path string) string {
 	}
 	return path
 }
+
+type AppPaths map[string]string
+
+func (p *AppPaths) UnmarshalJSON(b []byte) error {
+	var raw map[string]json.RawMessage
+	if json.Unmarshal(b, &raw) != nil {
+		*p = AppPaths{}
+		return nil
+	}
+	out := AppPaths{}
+	for k, v := range raw {
+		var s string
+		if json.Unmarshal(v, &s) == nil {
+			out[k] = s
+		}
+	}
+	*p = out
+	return nil
+}
+
+func (p AppPaths) MarshalJSON() ([]byte, error) {
+	if p == nil {
+		return []byte("{}"), nil
+	}
+	return json.Marshal(map[string]string(p))
+}
+
+func (p AppPaths) Path(file string) string {
+	k := strings.ToLower(FileOf(file))
+	for key, v := range p {
+		if strings.ToLower(key) == k && validPath(v, file) {
+			return v
+		}
+	}
+	return ""
+}
+
+func validPath(path, file string) bool {
+	path = strings.TrimSpace(path)
+	if len(path) < 4 || len(path) > 1024 || strings.ContainsAny(path, "*?\"<>|\x00") {
+		return false
+	}
+	abs := (len(path) > 2 && path[1] == ':' && (path[2] == '\\' || path[2] == '/')) || strings.HasPrefix(path, `\\`)
+	return abs && strings.EqualFold(FileOf(path), FileOf(file)) && FileOf(file) != ""
+}
+
+func KeepPaths(apps Apps, old AppPaths, seen map[string]string) AppPaths {
+	out := AppPaths{}
+	for _, app := range apps {
+		k := strings.ToLower(app)
+		if v := (AppPaths(seen)).Path(app); v != "" {
+			out[k] = v
+			continue
+		}
+		if v := old.Path(app); v != "" {
+			out[k] = v
+		}
+	}
+	return out
+}

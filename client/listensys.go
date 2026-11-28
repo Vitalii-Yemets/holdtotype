@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"sort"
 	"strings"
 	"sync"
@@ -307,7 +308,33 @@ func listenIcons(path string) ([]byte, []byte) {
 
 var errNoSessions = errors.New("the sound sessions cannot be read")
 
-func listenPrograms(apps listen.Apps, icons bool) ([]listenItem, error) {
+var (
+	seenMu    sync.Mutex
+	seenPaths = map[string]string{}
+)
+
+func listenSeenPaths() map[string]string {
+	seenMu.Lock()
+	defer seenMu.Unlock()
+	out := make(map[string]string, len(seenPaths))
+	for k, v := range seenPaths {
+		out[k] = v
+	}
+	return out
+}
+
+func storedPath(paths listen.AppPaths, file string) string {
+	p := paths.Path(file)
+	if p == "" {
+		return ""
+	}
+	if st, err := os.Stat(p); err != nil || st.IsDir() {
+		return ""
+	}
+	return p
+}
+
+func listenPrograms(apps listen.Apps, paths listen.AppPaths, icons bool) ([]listenItem, error) {
 	sys := &listenSys{root: winaudio.SystemRoot()}
 	t, err := sys.Processes()
 	if err != nil {
@@ -321,10 +348,19 @@ func listenPrograms(apps listen.Apps, icons bool) ([]listenItem, error) {
 	out := make([]listenItem, 0, len(progs))
 	for _, p := range progs {
 		it := listenItem{File: p.File, State: p.State(), Level: p.Level, Chosen: apps.Has(p.File)}
-		if p.Path != "" {
-			it.Name = listenNames.Name(p.Path)
+		path := p.Path
+		if path != "" && strings.ContainsAny(path, `\/`) {
+			seenMu.Lock()
+			seenPaths[strings.ToLower(p.File)] = path
+			seenMu.Unlock()
+		}
+		if path == "" {
+			path = storedPath(paths, p.File)
+		}
+		if path != "" {
+			it.Name = listenNames.Name(path)
 			if icons {
-				it.Icon16, it.Icon32 = listenIcons(p.Path)
+				it.Icon16, it.Icon32 = listenIcons(path)
 			}
 		} else {
 			it.Name = rememberedName(p.File)
@@ -401,7 +437,7 @@ var (
 	nameLookedMu sync.Mutex
 )
 
-func listenDisplayName(file string) string {
+func listenDisplayName(file string, paths listen.AppPaths) string {
 	key := strings.ToLower(file)
 	knownMu.Lock()
 	n, ok := knownNames[key]
@@ -429,13 +465,16 @@ func listenDisplayName(file string) string {
 			}
 		}
 	}
+	if p := storedPath(paths, file); p != "" {
+		return listenNames.Name(p)
+	}
 	return appname.FileName(file)
 }
 
-func listenNamesOf(files []string) []string {
+func listenNamesOf(files []string, paths listen.AppPaths) []string {
 	out := make([]string, 0, len(files))
 	for _, f := range files {
-		out = append(out, listenDisplayName(f))
+		out = append(out, listenDisplayName(f, paths))
 	}
 	return out
 }
@@ -450,14 +489,14 @@ func listenStateOf(cfg *Config, st *listen.Status) listenState {
 			ls.Mic = listen.MicOn
 		}
 		if !ls.Whole {
-			ls.Chosen = listenNamesOf(cfg.SubtitlesApps)
+			ls.Chosen = listenNamesOf(cfg.SubtitlesApps, cfg.SubtitlesAppPaths)
 		}
 		return ls
 	}
 	ls.Whole, ls.Mic, ls.Waiting, ls.Quiet = st.Whole, st.Mic, st.Waiting, st.Quiet
 	if !st.Whole {
-		ls.Chosen = listenNamesOf(st.Chosen)
-		ls.Playing = listenNamesOf(st.Listening)
+		ls.Chosen = listenNamesOf(st.Chosen, cfg.SubtitlesAppPaths)
+		ls.Playing = listenNamesOf(st.Listening, cfg.SubtitlesAppPaths)
 	}
 	return ls
 }
@@ -469,14 +508,14 @@ type listenPage struct {
 	Error    string       `json:"error,omitempty"`
 }
 
-func listenPageJSON(apps listen.Apps, fresh bool) string {
+func listenPageJSON(cfg *Config, fresh bool) string {
 	out := listenPage{Programs: []listenItem{}}
 	if err := listenCapable(fresh); err != nil {
 		out.Reason = err.Error()
 	} else {
 		out.Capable = true
 	}
-	items, err := listenPrograms(apps, true)
+	items, err := listenPrograms(cfg.SubtitlesApps, cfg.SubtitlesAppPaths, true)
 	if err != nil {
 		out.Error = err.Error()
 	} else {

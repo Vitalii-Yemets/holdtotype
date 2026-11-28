@@ -46,9 +46,9 @@ func runListenCheck(args []string) {
 	start = time.Now()
 	sessions, serr := winaudio.Sessions()
 	log.Printf("listencheck: %d sound sessions read in %d ms (%v)", len(sessions), time.Since(start).Milliseconds(), serr)
-	log.Printf("listencheck: settings: source %s, programs %q, microphone %v", cfg.SubtitlesSource, []string(cfg.SubtitlesApps), bool(cfg.SubtitlesMic))
+	log.Printf("listencheck: settings: source %s, programs %q, their paths %q, microphone %v", cfg.SubtitlesSource, []string(cfg.SubtitlesApps), map[string]string(cfg.SubtitlesAppPaths), bool(cfg.SubtitlesMic))
 	start = time.Now()
-	items, lerr := listenPrograms(cfg.SubtitlesApps, true)
+	items, lerr := listenPrograms(cfg.SubtitlesApps, cfg.SubtitlesAppPaths, true)
 	if lerr != nil {
 		log.Printf("listencheck: the list cannot be made: %v", lerr)
 		return
@@ -59,7 +59,7 @@ func runListenCheck(args []string) {
 			it.File, it.Name, it.State, it.Chosen, it.Level, pngSize(it.Icon16), pngSize(it.Icon32))
 	}
 	start = time.Now()
-	if _, err := listenPrograms(cfg.SubtitlesApps, true); err == nil {
+	if _, err := listenPrograms(cfg.SubtitlesApps, cfg.SubtitlesAppPaths, true); err == nil {
 		log.Printf("listencheck: the list again, icons from the cache, in %d ms", time.Since(start).Milliseconds())
 	}
 	var times []string
@@ -80,7 +80,7 @@ func runListenCheck(args []string) {
 	}
 	log.Printf("listencheck: reading the levels took %s", strings.Join(times, ", "))
 	start = time.Now()
-	page := listenPageJSON(cfg.SubtitlesApps, false)
+	page := listenPageJSON(cfg, false)
 	log.Printf("listencheck: the list for the settings page: %d bytes in %d ms", len(page), time.Since(start).Milliseconds())
 	start = time.Now()
 	lv := listenLevelsJSON()

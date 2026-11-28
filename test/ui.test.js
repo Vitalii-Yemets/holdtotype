@@ -2098,6 +2098,13 @@ function check(name, actual, expected) {
       "listening to the microphone; the chosen programs are not playing sound yet · " + base,
       "listening to the microphone; no programs are chosen · " + base,
     ]);
+    w.listenAnswer = { capable: true, programs: [{ file: "Zoom.exe", name: "Zoom Meetings", state: "gone", icon16: "iVBORw0KGgo=", icon32: "iVBORw0KGgo=" }] };
+    w.eval("listenApps = ['Zoom.exe']");
+    await w.listenLoad(true);
+    {
+      const gone = sv("subs_listen_body").querySelector(".pcard");
+      check("a chosen program that is not running keeps its own name and icon and says it is not running", [gone.querySelector(".pnmt").textContent, gone.querySelector(".pnm").firstElementChild.tagName, gone.querySelector(".lsnword").textContent, gone.querySelector(".appmeter").classList.contains("gone")], ["Zoom Meetings", "IMG", en.S_LISTEN_GONE, true]);
+    }
     w.subsState = { phase: "off" }; await w.refreshState();
     check("the translation block loses its inner lines in every design but the terminal one", [css.includes('html:not([data-skin="terminal"]) #subs_tr_lang_row{border-bottom:0}'), css.includes('html:not([data-skin="terminal"]) #p-subs #subs_who_card{border-top:0}')], [true, true]);
   }

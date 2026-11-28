@@ -458,7 +458,7 @@ func (a *App) settingsThread(tab string, attempt int) {
 			return a.llmStatus()
 		})
 		_ = w.Bind("appListen", func(fresh bool) string {
-			return listenPageJSON(a.snapshot().SubtitlesApps, fresh)
+			return listenPageJSON(a.snapshot(), fresh)
 		})
 		_ = w.Bind("appListenLevels", func() string {
 			return listenLevelsJSON()
@@ -1077,6 +1077,7 @@ func (a *App) applySettings(f *settingsForm) saveResult {
 	}
 	if f.SubtitlesApps != nil {
 		c.SubtitlesApps = listen.CleanApps(*f.SubtitlesApps)
+		c.SubtitlesAppPaths = listen.KeepPaths(c.SubtitlesApps, c.SubtitlesAppPaths, listenSeenPaths())
 	}
 	if f.SubtitlesMic != nil {
 		c.SubtitlesMic = listen.Flag(*f.SubtitlesMic)

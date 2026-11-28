@@ -182,9 +182,10 @@ type Config struct {
 	SubtitlesPairs           []string `json:"subtitles_pairs"`
 	TranslatePort            int      `json:"translate_port"`
 
-	SubtitlesSource listen.Source `json:"subtitles_source"`
-	SubtitlesApps   listen.Apps   `json:"subtitles_apps"`
-	SubtitlesMic    listen.Flag   `json:"subtitles_mic"`
+	SubtitlesSource   listen.Source   `json:"subtitles_source"`
+	SubtitlesApps     listen.Apps     `json:"subtitles_apps"`
+	SubtitlesAppPaths listen.AppPaths `json:"subtitles_app_paths"`
+	SubtitlesMic      listen.Flag     `json:"subtitles_mic"`
 
 	CanaryTarget string `json:"-"`
 }
@@ -290,6 +291,7 @@ func defaultConfig() *Config {
 		TranslatePort:     defaultTranslatePort,
 		SubtitlesSource:   listen.SourceAll,
 		SubtitlesApps:     listen.Apps{},
+		SubtitlesAppPaths: listen.AppPaths{},
 	}
 }
 
@@ -749,6 +751,7 @@ func cleanSubtitles(cfg *Config) bool {
 	}
 	cfg.SubtitlesSource = listen.CleanSource(string(cfg.SubtitlesSource))
 	cfg.SubtitlesApps = listen.CleanApps(cfg.SubtitlesApps)
+	cfg.SubtitlesAppPaths = listen.KeepPaths(cfg.SubtitlesApps, cfg.SubtitlesAppPaths, nil)
 	if cfg.SubtitlesLines < minSubtitlesLines || cfg.SubtitlesLines > maxSubtitlesLines {
 		cfg.SubtitlesLines = defaultSubtitlesLines
 	}
