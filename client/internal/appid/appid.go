@@ -29,7 +29,7 @@ const (
 	PrevSlug = "voxterminal"
 )
 
-var Version = "0.92.0"
+var Version = "0.93.0"
 
 func Class(suffix string) string { return Name + suffix }
 
