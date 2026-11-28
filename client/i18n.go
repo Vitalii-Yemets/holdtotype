@@ -105,6 +105,8 @@ var msgs = map[string]map[string]string{
 		"sub.follow": "к последнему ↓",
 		"sub.loading": "Загружаю модель…",
 		"sub.listening": "Слушаю звук компьютера…",
+		"sub.listening.apps": "Слушаю выбранные программы…",
+		"sub.waiting": "Жду звука от выбранных программ…",
 		"sub.restarting": "Распознавание перезапускается…",
 		"sub.err.nomodel": "Субтитры: для их языка не установлена модель",
 		"sub.err.engine": "Субтитры: движок распознавания не запустился",
@@ -303,6 +305,8 @@ var msgs = map[string]map[string]string{
 		"sub.follow": "to the latest ↓",
 		"sub.loading": "Loading the model…",
 		"sub.listening": "Listening to the computer's sound…",
+		"sub.listening.apps": "Listening to the chosen programs…",
+		"sub.waiting": "Waiting for sound from the chosen programs…",
 		"sub.restarting": "Recognition is restarting…",
 		"sub.err.nomodel": "Subtitles: no model is installed for their language",
 		"sub.err.engine": "Subtitles: the recognition engine did not start",
@@ -572,6 +576,42 @@ var settingsStrings = map[string]map[string]string{
 		"S_SUBS_TR_SAME": "Язык перевода совпадает с языком речи: переводить нечего.",
 		"S_SUBS_WHO_QUALITY": "Качественный",
 		"S_SUBS_WHO_TITLE": "Переводчик",
+		"S_LISTEN_TITLE": "Что слушать",
+		"S_LISTEN_LEAD": "Субтитры слушают весь звук компьютера или только выбранные программы — например, только звонок, без музыки и уведомлений.",
+		"S_LISTEN_ALL": "Весь звук компьютера",
+		"S_LISTEN_ALL_HINT": "всё, что играет компьютер: звонки, видео, музыка, уведомления",
+		"S_LISTEN_APPS": "Выбранные программы",
+		"S_LISTEN_APPS_HINT": "только то, что играют программы, которые вы включите ниже",
+		"S_LISTEN_HEAD": "Программы со звуком",
+		"S_LISTEN_REFRESH": "Обновить",
+		"S_LISTEN_PLAY": "играет звук",
+		"S_LISTEN_QUIET": "молчит",
+		"S_LISTEN_GONE": "не запущена",
+		"S_LISTEN_WHOLE": "Выбирается программа целиком: вкладки браузера не разделить.",
+		"S_LISTEN_EMPTY": "Сейчас ни одна программа не играет звук. Включите звук в нужной программе и нажмите «Обновить».",
+		"S_LISTEN_WAIT": "Субтитры начнут слушать, когда хотя бы одна из выбранных программ заиграет звук.",
+		"S_LISTEN_NONE": "Включите хотя бы одну программу — иначе субтитрам нечего слушать.",
+		"S_LISTEN_CANT": "Windows на этом компьютере не отдаёт звук одной программы. Субтитры слушают весь звук.",
+		"S_LISTEN_MIC": "Слышать и мой микрофон",
+		"S_LISTEN_MIC_SUB": "ваш голос тоже попадёт в субтитры и перевод; нужны наушники, иначе микрофон услышит собеседников второй раз",
+		"S_LISTEN_ON": "слушают %s",
+		"S_LISTEN_ON_ALL": "слушают весь звук компьютера и микрофон",
+		"S_LISTEN_OFF": "запустите — речь из %s станет текстом на экране",
+		"S_LISTEN_OFF_ALL": "запустите — звук компьютера и микрофон станут текстом на экране",
+		"S_LISTEN_OFF_NONE": "включите программы на вкладке «%s» — субтитры будут слушать только их",
+		"S_LISTEN_WAIT1": "ждут %s: программа пока не играет звук",
+		"S_LISTEN_WAITN": "ждут %s: ни одна пока не играет звук",
+		"S_LISTEN_WAIT0": "ждут: включите хотя бы одну программу на вкладке «%s»",
+		"S_LISTEN_STATE1": "Субтитры ждут %s: программа пока не играет звук",
+		"S_LISTEN_STATEN": "Субтитры ждут %s: ни одна пока не играет звук",
+		"S_LISTEN_STATE0": "Субтитры ждут: включите хотя бы одну программу ниже",
+		"S_LISTEN_AND": " и ",
+		"S_LISTEN_SEP": ", ",
+		"S_LISTEN_MORE_ON": "one:ещё %d программу|few:ещё %d программы|many:ещё %d программ|other:ещё %d программы",
+		"S_LISTEN_MORE_OFF": "one:ещё %d программы|few:ещё %d программ|many:ещё %d программ|other:ещё %d программы",
+		"S_LISTEN_MORE_WAIT": "one:ещё %d программу|few:ещё %d программы|many:ещё %d программ|other:ещё %d программы",
+		"S_LISTEN_MIC_ON": "микрофон",
+		"S_LISTEN_MIC_OFF": "микрофона",
 		"S_SUBS_WHO_SERVER": "Внешний сервер",
 		"S_SUBS_TRM_CHECKING": "Проверяется файл…",
 		"S_SUBS_TRM_READY": "Готова",
@@ -1241,7 +1281,7 @@ var settingsStrings = map[string]map[string]string{
 			"<p>Верхняя карточка бывает трёх видов. <b>Зелёная</b> — всё в порядке, рядом напоминание про клавиши. <b>Жёлтая</b> — вы выключили приложение через значок у часов, клавиши не работают, пока не нажмёте «Включить» тут же на карточке. <b>Красная</b> — настройки противоречат друг другу: выбрано распознавание на другом компьютере, а адрес не указан. На красной карточке кнопка «Открыть настройки сервера» ведёт к выбору сервера на вкладке «Система».</p>" +
 			"<p>Ниже — то, на что обычно смотрят мельком:</p>" +
 			"<ul>" +
-			"<li><b>Субтитры.</b> Карточка сразу под верхней: выключены ли субтитры, загружают модель, идут или перезапускаются, с моделью и тем, как приходит текст, их сочетание клавиш, если оно задано, кнопка, которая их запускает или останавливает, и стрелка на вкладку «Субтитры и перевод». Под строкой состояния — переключатели «Перевод» и «Сохранять расшифровку», а также три маленькие карточки расположения, те же, что на вкладке «Субтитры и перевод»: в две строки, в две колонки или только перевод. Пока переключатель «Сохранять расшифровку» включён, услышанное и перевод записываются в текстовые файлы. Он действует сразу, даже когда субтитры уже идут. Кнопка «Запустить вручную» запускает субтитры прямо отсюда; если своего сочетания у них нет, на его месте кнопка «Назначить…», которая его задаёт.</li>" +
+			"<li><b>Субтитры.</b> Карточка сразу под верхней: выключены ли субтитры, загружают модель, идут или перезапускаются, с моделью и тем, как приходит текст, их сочетание клавиш, если оно задано, кнопка, которая их запускает или останавливает, и стрелка на вкладку «Субтитры и перевод». Под строкой состояния — переключатели «Перевод» и «Сохранять расшифровку», а также три маленькие карточки расположения, те же, что на вкладке «Субтитры и перевод»: в две строки, в две колонки или только перевод. Пока переключатель «Сохранять расшифровку» включён, услышанное и перевод записываются в текстовые файлы. Он действует сразу, даже когда субтитры уже идут. Кнопка «Запустить вручную» запускает субтитры прямо отсюда; если своего сочетания у них нет, на его месте кнопка «Назначить…», которая его задаёт. Когда субтитры слушают выбранные программы или ещё и микрофон, строка под заголовком называет их — «слушают Zoom Meetings и микрофон», — а когда ни одна выбранная программа не играет звук, говорит, кого субтитры ждут.</li>" +
 			"<li><b>Версия.</b> Номер сборки и кнопка «Проверить»: она спрашивает, не вышла ли версия новее. Если вышла, приложение скажет об этом здесь же.</li>" +
 			"<li><b>Память.</b> Сколько её свободно, какая модель сейчас в ней сидит и сколько все модели весят на диске. Кнопка «Выгрузить» освобождает память немедленно — например, перед тяжёлой игрой. Следующая диктовка после выгрузки не теряется: запись начинается сразу, модель тем временем загружается, и текст появляется на несколько секунд позже.</li>" +
 			"<li><b>Статистика.</b> Карточка под версией и памятью: сколько слов и диктовок сегодня и за выбранный период, сколько времени он сэкономил при вашей скорости набора, а под цифрами — столбики слов за этот период. Период выбирается кнопками в шапке карточки: «Неделя», «Месяц», «Квартал», «Полгода», «Год», «Всё время» и «Свой период»; это тот же выбор, что на вкладке «Статистика», и программа его запоминает. «Свой период» открывает вкладку, где задаются даты. До первой диктовки в карточке одна строка о том, что здесь появится. Стрелка открывает вкладку «Статистика».</li>" +
@@ -1418,6 +1458,8 @@ var settingsStrings = map[string]map[string]string{
 			"<table class=\"hopt\">" +
 			"<tr><td>Запустить субтитры</td><td>Запускает и останавливает их. Строка рядом говорит, что происходит: выключено, загружается модель, идёт прослушивание или распознавание перезапускается. То же делают меню в трее, своё сочетание клавиш и крестик на окне.</td></tr>" +
 			"<tr><td>Сочетание клавиш</td><td>Запускает и останавливает субтитры из любого окна. Диктовку оно не начинает и не может повторять другое сочетание.</td></tr>" +
+			"<tr><td>Что слушать</td><td>«Весь звук компьютера» — субтитры слышат всё, что играет компьютер, как раньше. «Выбранные программы» — только программы, которые вы включите в списке «Программы со звуком», например звонок без музыки и уведомлений. В списке программы, у которых сейчас есть звук, и выбранные раньше, даже если они не запущены; у каждой её значок, состояние — «играет звук», «молчит» или «не запущена» — и полоска уровня: яркая у включённых, тусклая у тех, что звучат, но субтитрам не слышны. Включить можно сразу несколько программ, «Обновить» перечитывает список. Программа выбирается целиком, со всеми своими процессами, поэтому одну вкладку браузера не отделить. Если ни одна включённая программа не играет звук, субтитры ждут и говорят об этом, а не переходят сами на весь звук; программы, которые начали или перестали звучать, подхватываются без перезапуска. Если Windows не умеет отдавать звук одной программы, эта карточка недоступна и субтитры слушают весь звук.</td></tr>" +
+			"<tr><td>Слышать и мой микрофон</td><td>Добавляет к выбранному звуку микрофон, выбранный для диктовки; сама диктовка работает как обычно. Ваша речь идёт туда же, куда остальные субтитры: в окно субтитров, в перевод — в том числе на внешний сервер перевода, если выбран он, — и в расшифровку, если она сохраняется. Нужны наушники, иначе микрофон услышит собеседников второй раз. Если микрофон не открылся, субтитры идут без него, а журнал пишет почему.</td></tr>" +
 			"<tr><td>Язык речи</td><td>Язык того, что вы слушаете, отдельно от языка диктовки. Модель — та, что этому языку дана на вкладке «Языки». Потоковая модель пишет слова по ходу речи, остальные — каждую фразу после её конца. Модели Whisper на процессоре нужно много секунд на фразу, и её текст сильно отстаёт от речи; накопившиеся фразы уходят к ней вместе и выходят одной строкой. Если модель этого языка не установлена или будет сильно отставать, рядом появляется кнопка «Открыть «Языки»».</td></tr>" +
 			"<tr><td>Перевод</td><td>Переключатель в заголовке включает перевод, «Язык перевода» выбирает, на какой язык. С переводом окно делится на две части: сверху тусклым цветом то, что было сказано, снизу перевод; границу между ними можно тянуть мышью, а «Строк текста» тогда считается для каждой части. Заголовок окна говорит «Перевод» и языки, например EN → RU. Речь режется на фразы прямо по ходу, и каждая фраза сразу уходит на перевод; переводчик получает вместе с ней предыдущие фразы, так что предложение, разрезанное на части, переводится связно. Фраза, которую не удалось перевести, показывается так, как была услышана. Если перевод включён, но переводить нечем, под заголовком «Перевод» появляется строка, которая говорит почему, — это единственное место на вкладке, где сказано, что окно показывает текст без перевода. Перевод сохраняется отдельным файлом рядом с расшифровкой. Переводчика выбирают в блоке «Переводчик» ниже, одной из трёх карточек; сама программа его не меняет.</td></tr>" +
 			"<tr><td>Переводить целыми предложениями</td><td>Режет речь для перевода не по паузам, а по концам предложений: небольшая модель пунктуации на процессоре по смыслу находит, где кончилось предложение, и переводчик получает его целиком, поэтому перевод приходит чуть позже. Если предложение тянется дольше восьми секунд, «Качественный» переводчик и внешний сервер сначала показывают черновой перевод уже сказанного, а когда предложение кончится, его заменяет перевод всего предложения; в расшифровку попадает только он. Для этого нужна модель Horizon Punctuation Small, 289 МБ. Пока её нет, в строке написано «Модели для этого ещё нет.» и есть кнопка, которая скачивает модель и после загрузки сама включает настройку; во время загрузки видны проценты и крестик, который её отменяет. Удаляют модель на вкладке «Модели». Без модели или если она перестала отвечать речь режется по паузам, как раньше.</td></tr>" +
@@ -1583,6 +1625,42 @@ var settingsStrings = map[string]map[string]string{
 		"S_SUBS_TR_SAME": "The translation language is the same as the speech language: there is nothing to translate.",
 		"S_SUBS_WHO_QUALITY": "Quality",
 		"S_SUBS_WHO_TITLE": "Translator",
+		"S_LISTEN_TITLE": "What to listen to",
+		"S_LISTEN_LEAD": "Subtitles listen to all of the computer's sound or only to the programs you choose — for example, just the call, without music and notifications.",
+		"S_LISTEN_ALL": "All computer sound",
+		"S_LISTEN_ALL_HINT": "everything the computer plays: calls, videos, music, notifications",
+		"S_LISTEN_APPS": "Chosen programs",
+		"S_LISTEN_APPS_HINT": "only what the programs you switch on below play",
+		"S_LISTEN_HEAD": "Programs with sound",
+		"S_LISTEN_REFRESH": "Refresh",
+		"S_LISTEN_PLAY": "playing sound",
+		"S_LISTEN_QUIET": "silent",
+		"S_LISTEN_GONE": "not running",
+		"S_LISTEN_WHOLE": "The whole program is chosen: browser tabs cannot be told apart.",
+		"S_LISTEN_EMPTY": "No program is playing sound right now. Start the sound in the program you need and press “Refresh”.",
+		"S_LISTEN_WAIT": "Subtitles will start listening as soon as one of the chosen programs plays sound.",
+		"S_LISTEN_NONE": "Switch on at least one program, or subtitles have nothing to listen to.",
+		"S_LISTEN_CANT": "Windows on this computer does not give out the sound of a single program. Subtitles listen to all the sound.",
+		"S_LISTEN_MIC": "Hear my microphone too",
+		"S_LISTEN_MIC_SUB": "your voice goes into the subtitles and the translation too; use headphones, or the microphone hears the other people a second time",
+		"S_LISTEN_ON": "listening to %s",
+		"S_LISTEN_ON_ALL": "listening to all of the computer's sound and the microphone",
+		"S_LISTEN_OFF": "start them — speech from %s becomes text on the screen",
+		"S_LISTEN_OFF_ALL": "start them — the computer's sound and the microphone become text on the screen",
+		"S_LISTEN_OFF_NONE": "switch programs on in the “%s” tab — subtitles will listen only to them",
+		"S_LISTEN_WAIT1": "waiting for %s: the program is not playing sound yet",
+		"S_LISTEN_WAITN": "waiting for %s: none of them is playing sound yet",
+		"S_LISTEN_WAIT0": "waiting: switch on at least one program in the “%s” tab",
+		"S_LISTEN_STATE1": "Subtitles are waiting for %s: the program is not playing sound yet",
+		"S_LISTEN_STATEN": "Subtitles are waiting for %s: none of them is playing sound yet",
+		"S_LISTEN_STATE0": "Subtitles are waiting: switch on at least one program below",
+		"S_LISTEN_AND": " and ",
+		"S_LISTEN_SEP": ", ",
+		"S_LISTEN_MORE_ON": "one:%d more program|other:%d more programs",
+		"S_LISTEN_MORE_OFF": "one:%d more program|other:%d more programs",
+		"S_LISTEN_MORE_WAIT": "one:%d more program|other:%d more programs",
+		"S_LISTEN_MIC_ON": "the microphone",
+		"S_LISTEN_MIC_OFF": "the microphone",
 		"S_SUBS_WHO_SERVER": "External server",
 		"S_SUBS_TRM_CHECKING": "Checking the file…",
 		"S_SUBS_TRM_READY": "Ready",
@@ -2252,7 +2330,7 @@ var settingsStrings = map[string]map[string]string{
 			"<p>The top card comes in three kinds. <b>Green</b>: all is well, with a reminder of the keys next to it. <b>Yellow</b>: you switched the app off from the tray icon next to the clock, and the keys do nothing until you press “Switch on” right there on the card. <b>Red</b>: the settings contradict each other. Recognition on another computer is chosen, but no address is given. On the red card the “Open the server settings” button leads to the server choice on the “System” tab.</p>" +
 			"<p>Below it is what you will usually just glance at:</p>" +
 			"<ul>" +
-			"<li><b>Subtitles.</b> The card right under the top one: whether subtitles are off, loading their model, running or restarting, with the model and how the text arrives, their shortcut when one is set, a button that starts or stops them, and an arrow to the “Subtitles & translation” tab. Under it are the “Translation” and “Save the transcript” switches and three small layout cards, the same as on the “Subtitles & translation” tab: in two rows, in two columns or translation only. While the “Save the transcript” switch is on, what is heard and its translation are written to text files. It takes effect at once, even while subtitles are running. The “Start manually” button starts subtitles right here; when they have no shortcut of their own, an “Assign…” button stands in its place and sets one.</li>" +
+			"<li><b>Subtitles.</b> The card right under the top one: whether subtitles are off, loading their model, running or restarting, with the model and how the text arrives, their shortcut when one is set, a button that starts or stops them, and an arrow to the “Subtitles & translation” tab. Under it are the “Translation” and “Save the transcript” switches and three small layout cards, the same as on the “Subtitles & translation” tab: in two rows, in two columns or translation only. While the “Save the transcript” switch is on, what is heard and its translation are written to text files. It takes effect at once, even while subtitles are running. The “Start manually” button starts subtitles right here; when they have no shortcut of their own, an “Assign…” button stands in its place and sets one. When subtitles listen to chosen programs or to the microphone as well, the line under the title names them — “listening to Zoom Meetings and the microphone” — and when none of the chosen programs plays sound, it says whom subtitles are waiting for.</li>" +
 			"<li><b>Version.</b> The build number and the “Check” button, which asks whether a newer version is out. If one is, the app says so right here.</li>" +
 			"<li><b>Memory.</b> How much of it is free, which model is sitting in it now, and how much all the models take up on disk. The “Unload” button frees the memory at once, for example before a heavy game. The next dictation after an unload is not lost: the recording starts at once, the model loads meanwhile, and the text appears a few seconds later.</li>" +
 			"<li><b>Statistics.</b> The card under the version and memory: how many words and dictations today and in the chosen period, how much time the period saved at your typing speed, and under the numbers a bar chart of words over that period. The period is picked with the buttons in the card's header: “Week”, “Month”, “Quarter”, “6 months”, “Year”, “All time” and “Custom range”; it is the same choice as on the “Statistics” tab, and the program remembers it. “Custom range” opens the tab, where the dates are set. Before the first dictation the card holds one line saying what will appear there. The arrow opens the “Statistics” tab.</li>" +
@@ -2429,6 +2507,8 @@ var settingsStrings = map[string]map[string]string{
 			"<table class=\"hopt\">" +
 			"<tr><td>Start subtitles</td><td>Starts and stops them. The line beside it says what is going on: off, loading the model, listening, or recognition restarting. The tray menu, a shortcut of their own and the cross on the window do the same.</td></tr>" +
 			"<tr><td>Shortcut</td><td>Starts and stops subtitles from any window. It never starts a dictation and cannot repeat another shortcut.</td></tr>" +
+			"<tr><td>What to listen to</td><td>“All computer sound” — subtitles hear everything the computer plays, as before. “Chosen programs” — only the programs you switch on in the “Programs with sound” list, for example a call without music and notifications. The list shows the programs that have sound now and the ones chosen earlier, even when they are not running; each has its icon, its state — “playing sound”, “silent” or “not running” — and a level bar: bright for the ones switched on, dim for the ones that sound but are not heard by subtitles. Several programs can be on at once, and “Refresh” reads the list again. A program is chosen whole, with all its processes, so one browser tab cannot be picked on its own. If none of the programs switched on plays sound, subtitles wait and say so instead of falling back to all the sound; programs that start or stop playing are picked up without a restart. If Windows cannot give out the sound of a single program, this card is not available and subtitles listen to all the sound.</td></tr>" +
+			"<tr><td>Hear my microphone too</td><td>Adds the microphone chosen for dictation to the chosen sound; dictation itself keeps working as usual. Your speech goes where the rest of the subtitles go: into the subtitles window, into the translation — including an outside translation server if that is the one chosen — and into the transcript when it is saved. Use headphones, or the microphone hears the other people a second time. If the microphone cannot be opened, subtitles go on without it and the log says why.</td></tr>" +
 			"<tr><td>Speech language</td><td>The language of what you listen to, separate from the language you dictate in. The model is the one the “Languages” tab gives that language. A streaming model writes the words as they are spoken; the others write each phrase after it ends. A Whisper model needs many seconds per phrase on a processor, so its text lags well behind the speech; phrases that pile up go to it together and come out as one line. If the model of this language is not installed or would lag far behind, an “Open “Languages”” button appears beside it.</td></tr>" +
 			"<tr><td>Translation</td><td>The switch in the heading turns translation on, and “Translation language” picks the language. With translation the window has two parts: what was said above in a dimmer colour, the translation below; the border between them can be dragged with the mouse, and “Rows of text” then counts for each part. The window title says “Translation” and the languages, for example EN → RU. The speech is cut into phrases as it goes, and every phrase goes to translation at once; the translator gets the previous phrases with it, so a sentence cut into pieces is translated as one. A phrase that could not be translated is shown as heard. When translation is on but nothing can translate, a line under the “Translation” heading says why — it is the only place on the tab that says the window shows the text without translation. The translation is saved as a separate file next to the transcript. The translator is chosen in the “Translator” block below, with one of its three cards; the program never changes it by itself.</td></tr>" +
 			"<tr><td>Translate whole sentences</td><td>Cuts speech for translation at the ends of sentences instead of at pauses: a small punctuation model on the processor finds by meaning where a sentence ends, and the translator gets the whole sentence, so the translation comes a little later. If a sentence runs longer than eight seconds, the “Quality” translator and the external server first show a draft translation of what has been said, and when the sentence ends the translation of the whole sentence replaces it; only that one goes into the transcript. This needs the Horizon Punctuation Small model, 289 MB. Until it is there, the row says “There is no model for this yet.” and has a button that downloads the model and turns the setting on once it is in; during the download you see the percentage and a cross that cancels it. The model is deleted on the “Models” tab. Without the model, or if it stops answering, speech is cut at pauses as before.</td></tr>" +

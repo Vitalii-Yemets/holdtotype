@@ -1997,12 +1997,97 @@ function check(name, actual, expected) {
   const pageCards = [...sv("p-subs").children].filter((c) => c.classList.contains("card"));
   check("the tab has the blocks of the mockup in its order", pageCards.map((c) => [c.id, !!c.querySelector("#subs_key"), !!c.querySelector("#subtitles_language"), !!c.querySelector("#subtitles_translate_on"), !!c.querySelector(".srccard"), !!c.querySelector("#subtitles_lines"), !!c.querySelector("#subtitles_save")]), [
     ["subs_main", true, false, false, false, false, false],
+    ["subs_listen_card", false, false, false, true, false, false],
     ["", false, true, false, false, false, false],
     ["subs_tr_card", false, false, true, false, false, false],
     ["subs_who_card", false, false, false, true, false, false],
     ["subs_win_card", false, false, false, true, true, false],
     ["", false, false, false, false, false, true],
   ]);
+  {
+    const en = stringsOf("en");
+    const card = sv("subs_listen_card");
+    check("what to listen to: a heading, a line, two cards with a round pick and the microphone row, as in the mock-up", [card.querySelector(".blklbl").textContent, [...card.querySelectorAll(".srccard")].map((c) => c.id), [...card.querySelectorAll(".srccard input.srcpick")].length, !!sv("subs_listen_mic_row"), sv("subs_listen_mic_row").querySelector("label").firstChild.textContent], ["S_LISTEN_TITLE", ["subs_listen_all", "subs_listen_app"], 2, true, "S_LISTEN_MIC"]);
+    check("the whole sound is chosen by default, the microphone is off and nothing is listed", [sv("subs_listen_pick_all").checked, sv("subs_listen_all").classList.contains("on"), sv("subtitles_mic").checked, sv("subs_listen_body").innerHTML], [true, true, false, ""]);
+    w.listenCalls = [];
+    w.listenAnswer = { capable: true, programs: [
+      { file: "Zoom.exe", name: "Zoom Meetings", state: "play", icon16: "iVBORw0KGgo=", icon32: "iVBORw0KGgo=" },
+      { file: "chrome.exe", name: "Google Chrome", state: "play", icon16: "iVBORw0KGgo=" },
+      { file: "msedge.exe", name: "Microsoft Edge", state: "quiet" },
+      { file: "slack.exe", name: "slack", state: "gone" },
+    ] };
+    w.appListen = async (fresh) => { w.listenCalls.push(fresh); return JSON.stringify(w.listenAnswer); };
+    w.listenLevels = { "zoom.exe": { l: 0.3, a: true }, "chrome.exe": { l: 0.2, a: true }, "msedge.exe": { l: 0, a: false } };
+    w.appListenLevels = async () => JSON.stringify(w.listenLevels);
+    sv("subs_listen_app").querySelector(".hint").click(); await sleep(300);
+    check("clicking the programs card chooses it and asks for the list once", [sv("subs_listen_pick_app").checked, sv("subs_listen_app").classList.contains("on"), w.listenCalls], [true, true, [false]]);
+    check("and the choice is saved", w.lastSaveForm.subtitles_source, "apps");
+    const cards = () => [...sv("subs_listen_body").querySelectorAll(".pcard")];
+    check("each program is a card with a switch, its icon before the name and its state", cards().map((c) => [c.querySelector("input.psw").checked, c.querySelector(".pnm").firstElementChild.className, c.querySelector(".pnmt").textContent, c.querySelector(".lsnword").textContent]), [
+      [false, "appico", "Zoom Meetings", en.S_LISTEN_PLAY], [false, "appico", "Google Chrome", en.S_LISTEN_PLAY], [false, "appico letter", "Microsoft Edge", en.S_LISTEN_QUIET], [false, "appico letter", "slack", en.S_LISTEN_GONE]]);
+    check("a missing icon becomes a letter tile and the bigger icon is offered for sharp screens", [cards()[2].querySelector(".appico").textContent, cards()[0].querySelector("img").getAttribute("srcset").includes(" 2x")], ["M", true]);
+    check("with nothing switched on the note asks to switch one on", [sv("subs_listen_note").textContent, sv("subs_listen_note").style.display], [en.S_LISTEN_NONE, ""]);
+    cards()[0].querySelector("input.psw").click(); await sleep(50);
+    cards()[2].querySelector(".pnmt").click(); await sleep(300);
+    check("switches are independent and a click on the card flips its switch", [w.eval("listenApps"), cards().map((c) => c.querySelector("input.psw").checked)], [["Zoom.exe", "msedge.exe"], [true, false, true, false]]);
+    check("and the chosen programs are saved", w.lastSaveForm.subtitles_apps, ["Zoom.exe", "msedge.exe"]);
+    await w.listenTick();
+    check("the meter of a program that is on plays in the highlight colour, of one that sounds but is off in the dim colour, none for one that is not running", cards().map((c) => { const m = c.querySelector(".appmeter"); return [m.classList.contains("idle"), m.classList.contains("gone"), m.querySelectorAll("i.on").length > 0]; }), [[false, false, true], [true, false, true], [false, false, false], [true, true, false]]);
+    check("the dim look takes the window's dim colour without a glow", css.includes("#subs_listen_apps .appmeter.idle i.on{background:var(--dim);border-color:var(--dim);box-shadow:none}"), true);
+    cards()[0].querySelector("input.psw").click(); await sleep(300);
+    check("switching the last playing one off leaves a silent choice, and the note says subtitles will wait", [w.eval("listenApps"), sv("subs_listen_note").textContent], [["msedge.exe"], en.S_LISTEN_WAIT]);
+    cards()[2].querySelector("input.psw").click(); await sleep(300);
+    check("the last switch can go off too", [w.eval("listenApps"), sv("subs_listen_note").textContent], [[], en.S_LISTEN_NONE]);
+    w.listenLevels = { "msedge.exe": { l: 0.4, a: true } };
+    await w.listenTick();
+    check("the levels bring the state up to date without a new list", cards()[2].querySelector(".lsnword").textContent, en.S_LISTEN_PLAY);
+    sv("subs_listen_refresh").click(); await sleep(300);
+    check("the refresh button asks for a fresh list", w.listenCalls, [false, true]);
+    w.listenAnswer = { capable: true, programs: [] };
+    sv("subs_listen_refresh").click(); await sleep(300);
+    check("with no program with sound the empty state offers to refresh", [!!sv("subs_listen_reread"), sv("subs_listen_body").querySelector(".postnone .nonote").textContent], [true, en.S_LISTEN_EMPTY]);
+    w.listenAnswer = { capable: false, reason: "no", programs: [] };
+    sv("subs_listen_reread").click(); await sleep(300);
+    check("where Windows cannot, the card is dimmed, cannot be picked, says why and the whole sound is heard", [sv("subs_listen_app").classList.contains("nofit"), sv("subs_listen_pick_app").disabled, sv("subs_listen_cant").style.display, sv("subs_listen_pick_all").checked], [true, true, "", true]);
+    w.listenAnswer = { capable: true, programs: [] };
+    await w.listenLoad(true);
+    sv("subtitles_mic").click(); await sleep(300);
+    check("the microphone row is saved", w.lastSaveForm.subtitles_mic, true);
+    const hero = async (st) => { w.subsState = st; await w.refreshState(); return sv("subs_hero_sub").textContent; };
+    const ls = (o) => Object.assign({ source: "apps", whole: false, capable: true, mic: "off", chosen: [], playing: [], waiting: false }, o);
+    const on = { phase: "listening", mode: "live", model: "Nemotron 3.5", lang: "en" };
+    const base = en.S_SUBS_HERO_LIVE.replace("%s", "Nemotron 3.5");
+    check("the status card names one, two and several programs and the microphone last", [
+      await hero({ ...on, listen: ls({ chosen: ["Zoom Meetings"], playing: ["Zoom Meetings"] }) }),
+      await hero({ ...on, listen: ls({ chosen: ["Zoom Meetings", "Google Chrome"], playing: ["Zoom Meetings", "Google Chrome"], mic: "on" }) }),
+      await hero({ ...on, listen: ls({ chosen: ["A", "B", "C"], playing: ["Zoom Meetings", "Google Chrome", "Microsoft Edge"], mic: "on" }) }),
+      await hero({ ...on, listen: ls({ whole: true, mic: "on", source: "all" }) }),
+      await hero({ ...on, listen: ls({ whole: true, source: "all" }) }),
+    ], [
+      "listening to Zoom Meetings · " + base,
+      "listening to Zoom Meetings, Google Chrome and the microphone · " + base,
+      "listening to Zoom Meetings, 2 more programs and the microphone · " + base,
+      en.S_LISTEN_ON_ALL + " · " + base,
+      base,
+    ]);
+    check("off, it says what will be heard, and while waiting it says for whom", [
+      await hero({ phase: "off", listen: ls({ chosen: ["Zoom Meetings", "Google Chrome", "Microsoft Edge"] }) }),
+      await hero({ phase: "off", listen: ls({}) }),
+      await hero({ ...on, listen: ls({ chosen: ["Zoom Meetings"], waiting: true }) }),
+      await hero({ ...on, listen: ls({ chosen: ["Zoom Meetings", "Google Chrome"], waiting: true }) }),
+      sv("subs_hero_led").classList.contains("warn"),
+      sv("subs_state").textContent,
+    ], [
+      "start them — speech from Zoom Meetings and 2 more programs becomes text on the screen",
+      "switch programs on in the “Subtitles & translation” tab — subtitles will listen only to them",
+      "waiting for Zoom Meetings: the program is not playing sound yet",
+      "waiting for Zoom Meetings and Google Chrome: none of them is playing sound yet",
+      true,
+      "Subtitles are waiting for Zoom Meetings and Google Chrome: none of them is playing sound yet",
+    ]);
+    w.subsState = { phase: "off" }; await w.refreshState();
+    check("the translation block loses its inner lines in every design but the terminal one", [css.includes('html:not([data-skin="terminal"]) #subs_tr_lang_row{border-bottom:0}'), css.includes('html:not([data-skin="terminal"]) #p-subs #subs_who_card{border-top:0}')], [true, true]);
+  }
   check("the start button stands below the heading, after the notice, and the shortcut row closes the block", [sv("subs_go").previousElementSibling.id, sv("subs_key").closest(".row").previousElementSibling.id, sv("subs_key").closest(".row") === sv("subs_main").lastElementChild, sv("subs_state").closest(".row").contains(sv("subs_go"))], ["subs_notice", "subs_go", true, false]);
   check("the start button sits on the right of the text, over the shortcut field", css.includes("#subs_main>#subs_go{grid-column:2;grid-row:1/4;align-self:end;margin-bottom:6px}"), true);
   check("blocks are divided as on Post-processing, and the translators are a block of their own now", [css.includes("#p-subs .card+.card{margin-top:18px;border-top:1px solid var(--soft);padding-top:18px}"), css.includes("#p-subs #subs_who_card{margin-top:0;border-top:0;padding-top:0}")], [true, false]);

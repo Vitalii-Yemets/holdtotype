@@ -7,6 +7,7 @@ import (
 	"holdtotype/internal/audiolevel"
 	"holdtotype/internal/commands"
 	"holdtotype/internal/idleunload"
+	"holdtotype/internal/listen"
 	"holdtotype/internal/ovplace"
 	"holdtotype/internal/preset"
 	"holdtotype/internal/replace"
@@ -192,6 +193,10 @@ type settingsForm struct {
 	SubtitlesModel           *string `json:"subtitles_model"`
 	SubtitlesTranslationOnly *bool   `json:"subtitles_translation_only"`
 	SubtitlesSentences       *bool   `json:"subtitles_sentences"`
+
+	SubtitlesSource *string   `json:"subtitles_source"`
+	SubtitlesApps   *[]string `json:"subtitles_apps"`
+	SubtitlesMic    *bool     `json:"subtitles_mic"`
 }
 
 func (a *App) openSettings(tab string) {
@@ -451,6 +456,12 @@ func (a *App) settingsThread(tab string, attempt int) {
 		})
 		_ = w.Bind("appLLM", func() string {
 			return a.llmStatus()
+		})
+		_ = w.Bind("appListen", func(fresh bool) string {
+			return listenPageJSON(a.snapshot().SubtitlesApps, fresh)
+		})
+		_ = w.Bind("appListenLevels", func() string {
+			return listenLevelsJSON()
 		})
 		_ = w.Bind("appOpenApps", func() string {
 			out, _ := json.Marshal(listOpenApps())
@@ -1061,6 +1072,15 @@ func (a *App) applySettings(f *settingsForm) saveResult {
 	if f.SubtitlesSentences != nil {
 		c.SubtitlesSentences = *f.SubtitlesSentences
 	}
+	if f.SubtitlesSource != nil {
+		c.SubtitlesSource = listen.CleanSource(*f.SubtitlesSource)
+	}
+	if f.SubtitlesApps != nil {
+		c.SubtitlesApps = listen.CleanApps(*f.SubtitlesApps)
+	}
+	if f.SubtitlesMic != nil {
+		c.SubtitlesMic = listen.Flag(*f.SubtitlesMic)
+	}
 	if f.SubtitlesTranslate != nil && validTranslateLang(*f.SubtitlesTranslate) {
 		c.SubtitlesTranslate = *f.SubtitlesTranslate
 	}
@@ -1235,6 +1255,9 @@ func settingsHTML(cfg *Config, tab string) string {
 
 		"subtitles_translation_only": cfg.SubtitlesTranslationOnly,
 		"subtitles_layout":           subwin.Layout(cfg.SubtitlesLayout),
+		"subtitles_source":           listen.CleanSource(string(cfg.SubtitlesSource)),
+		"subtitles_apps":             listen.CleanApps(cfg.SubtitlesApps),
+		"subtitles_mic":              bool(cfg.SubtitlesMic),
 		"models_idle_minutes":        idleunload.Minutes(cfg.ModelsIdleMin),
 		"stats_typing_wpm":           stats.TypingWPM(cfg.StatsTypingWPM),
 		"stats_period":               cfg.StatsPeriod,
@@ -1334,6 +1357,7 @@ func settingsHTML(cfg *Config, tab string) string {
 		"langgetother": "S_LANG_GET_OTHER", "langnone": "S_LANG_NONE", "notinstsize": "S_NOT_INST_SIZE",
 		"postfind": "S_POST_FIND", "postdrop": "S_POST_DROP", "postnone": "S_POST_NONE", "postfindone": "S_POST_FIND_ONE",
 		"navlib": "S_NAV_LIBRARY", "navlangs": "S_NAV_MODELS", "navpost": "S_NAV_POST", "navsubs": "S_NAV_SUBS", "presets": "S_PRESETS",
+		"listentitle": "S_LISTEN_TITLE", "listenhead": "S_LISTEN_HEAD", "listenrefresh": "S_LISTEN_REFRESH", "listenplay": "S_LISTEN_PLAY", "listenquiet": "S_LISTEN_QUIET", "listengone": "S_LISTEN_GONE", "listenwhole": "S_LISTEN_WHOLE", "listenempty": "S_LISTEN_EMPTY", "listenwait": "S_LISTEN_WAIT", "listennone": "S_LISTEN_NONE", "listenon": "S_LISTEN_ON", "listenonall": "S_LISTEN_ON_ALL", "listenoff": "S_LISTEN_OFF", "listenoffall": "S_LISTEN_OFF_ALL", "listenoffnone": "S_LISTEN_OFF_NONE", "listenwait1": "S_LISTEN_WAIT1", "listenwaitn": "S_LISTEN_WAITN", "listenwait0": "S_LISTEN_WAIT0", "listenstate1": "S_LISTEN_STATE1", "listenstaten": "S_LISTEN_STATEN", "listenstate0": "S_LISTEN_STATE0", "listenand": "S_LISTEN_AND", "listensep": "S_LISTEN_SEP", "listenmoreon": "S_LISTEN_MORE_ON", "listenmoreoff": "S_LISTEN_MORE_OFF", "listenmorewait": "S_LISTEN_MORE_WAIT", "listenmicon": "S_LISTEN_MIC_ON", "listenmicoff": "S_LISTEN_MIC_OFF",
 		"srclocal": "S_SRC_LOCAL", "whoq": "S_SUBS_WHO_QUALITY", "trmterms": "S_SUBS_TRM_TERMS",
 		"alllangs": "S_ALL_LANGS", "stmemnone": "S_ST_MEM_NONE", "stlang": "S_ST_LANG", "stasr": "S_ST_ASR",
 		"ston": "S_ST_ON", "stoffw": "S_ST_OFF_W", "stonf": "S_ST_ON_F", "stofff": "S_ST_OFF_F", "stactive": "S_ST_ACTIVE",
@@ -2153,6 +2177,36 @@ input.srcpick:disabled,input.srvpick:disabled{opacity:.4;cursor:default}
 #subs_who_card .trcard .plates{display:flex;gap:8px;flex-wrap:wrap}
 #subs_who_card .trcard .pmt{border:1px solid var(--line);border-radius:calc(var(--r) * .4);padding:1px 8px;font-size:10px;letter-spacing:.06em;white-space:nowrap;color:var(--lbl,var(--dim));text-shadow:var(--lblglow,none)}
 #subs_who_card #subs_src_quality.trcard{min-height:0}
+#subs_listen_card .srccard.idle>*,#subs_listen_card .srccard.idle>.srchead{opacity:1}
+#subs_listen_card .srccard.nofit{cursor:default}
+#subs_listen_card .srccard.nofit:hover{border-color:var(--line)}
+#subs_listen_card .srccard.nofit.idle>*{opacity:.38}
+#subs_listen_card .srccard.nofit.idle>#subs_listen_cant{opacity:1}
+#subs_listen_card .srccard>.hint:last-child{margin-bottom:0}
+#subs_listen_body{margin-top:10px}
+#subs_listen_body:empty{display:none}
+#subs_listen_body .pickhead{margin:0 0 2px}
+#subs_listen_body .pickhead .iconbtn{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+#subs_listen_body>.hint{font-size:11.5px;color:var(--dim);line-height:1.5;margin:6px 0 0}
+#subs_listen_body .postnone+.hint{margin-top:8px}
+#subs_listen_body>.note.warn{padding:4px 0 0}
+#subs_listen_body .postnone{margin:2px 0 0}
+#subs_listen_body .postnone .acts{display:flex;margin:0}
+#subs_listen_apps .pcard .ptop{align-items:center}
+#subs_listen_apps .pcard .pname{row-gap:3px}
+#subs_listen_apps .pcard .pname .pnm{display:inline-flex;align-items:center;gap:6px;min-width:0}
+#subs_listen_apps .pcard .pname .pdesc{flex:1 1 100%;display:inline-flex;align-items:center;gap:10px;padding-left:4px;font-weight:400;font-size:12px}
+#subs_listen_apps img.appico{flex:none;display:block;width:16px;height:16px}
+#subs_listen_apps .appico.letter{flex:none;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid var(--line);border-radius:calc(var(--btnr) * .5);background:var(--soft);color:var(--green);font-size:10px;line-height:1}
+#subs_listen_apps .led{width:8px;height:8px;border-radius:var(--dotr);background:var(--dim);display:inline-block;flex:none}
+#subs_listen_apps .led.on{background:var(--ok);box-shadow:var(--higlow)}
+#subs_listen_apps .led.warn{background:var(--amber);box-shadow:var(--amberglow)}
+#subs_listen_apps .miclevel.appmeter{flex:0 1 auto;align-self:center;min-width:0;overflow:hidden;margin-left:auto}
+#subs_listen_apps .miclevel.appmeter.gone{visibility:hidden}
+#subs_listen_apps .appmeter.idle i.on{background:var(--dim);border-color:var(--dim);box-shadow:none}
+#subs_listen_mic_row{margin-top:4px}
+html:not([data-skin="terminal"]) #subs_tr_lang_row{border-bottom:0}
+html:not([data-skin="terminal"]) #p-subs #subs_who_card{border-top:0}
 #subs_main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
 #subs_main>*{grid-column:1/-1}
 #subs_main>.row:first-child,#subs_main>.hint,#subs_main>#subs_notice{grid-column:1}
@@ -2837,6 +2891,21 @@ button.iconbtn.danger:hover{color:var(--bad);filter:var(--badfilter)}
   <button type="button" class="mini pri" id="subs_go">{{S_SUBS_START}}</button>
   <div class="row"><label>{{S_SUBS_KEY}}<span class="sub">{{S_SUBS_KEY_SUB}}</span></label>
    <button type="button" class="hotkey-val" id="subs_key" title="{{S_CHANGE}}"></button></div>
+ </div>
+ <div class="card" id="subs_listen_card">
+  <div class="row noline whohead"><label class="blklbl">{{S_LISTEN_TITLE}}</label></div>
+  <div class="hint">{{S_LISTEN_LEAD}}</div>
+  <div class="srccard trcard" id="subs_listen_all" data-src="all">
+   <h3 class="srchead"><input type="radio" name="subslisten" class="srcpick" id="subs_listen_pick_all">{{S_LISTEN_ALL}}</h3>
+   <div class="hint">{{S_LISTEN_ALL_HINT}}</div>
+  </div>
+  <div class="srccard trcard" id="subs_listen_app" data-src="apps">
+   <h3 class="srchead"><input type="radio" name="subslisten" class="srcpick" id="subs_listen_pick_app">{{S_LISTEN_APPS}}</h3>
+   <div class="hint">{{S_LISTEN_APPS_HINT}}</div>
+   <div class="hint nonote nowhy" id="subs_listen_cant" style="color:var(--amber);display:none">{{S_LISTEN_CANT}}</div>
+   <div id="subs_listen_body"></div>
+  </div>
+  <div class="row" id="subs_listen_mic_row"><label>{{S_LISTEN_MIC}}<span class="sub">{{S_LISTEN_MIC_SUB}}</span></label><input type="checkbox" id="subtitles_mic"></div>
  </div>
  <div class="card">
   <div class="row noline"><label>{{S_SUBS_LANG}}<span class="sub">{{S_SUBS_LANG_SUB}}</span></label>
@@ -4407,6 +4476,201 @@ function paintSubsHeroKey(){
   const assign = subsEl("subs_hero_assign");
   if(assign){ assign.textContent = L.langkeyset; assign.style.display = subsKey ? "none" : ""; }
 }
+let listenSrc = CFG.subtitles_source === "apps" ? "apps" : "all";
+let listenApps = Array.isArray(CFG.subtitles_apps) ? CFG.subtitles_apps.slice() : [];
+let listenData = null, listenBusy = false, listenCap = true, listenLv = {}, listenTimer = 0, listenSeen = false, listenObs = null;
+const LISTEN_BARS = 12;
+function listenHas(f){ const k = String(f).toLowerCase(); return listenApps.some(a=>String(a).toLowerCase() === k); }
+function listenEff(){ return listenSrc === "apps" && listenCap ? "apps" : "all"; }
+function listenJoin(items){
+  if(items.length < 2) return items.join("");
+  return items.slice(0, -1).join(L.listensep) + L.listenand + items[items.length - 1];
+}
+function listenNames(names, mic, ctx){
+  const items = [];
+  if(names.length <= 2) items.push(...names);
+  else items.push(names[0], pluralOf(ctx === "off" ? L.listenmoreoff : ctx === "wait" ? L.listenmorewait : L.listenmoreon, names.length - 1));
+  if(mic) items.push(ctx === "off" ? L.listenmicoff : L.listenmicon);
+  return listenJoin(items);
+}
+function listenHeroLine(st, base){
+  const ls = st.listen;
+  if(!ls) return null;
+  const phase = st.phase || "off", mic = ls.mic === "on";
+  if(ls.whole){
+    if(!mic) return null;
+    if(phase === "off") return L.listenoffall;
+    return phase === "listening" ? L.listenonall + " · " + base : null;
+  }
+  const chosen = ls.chosen || [], playing = ls.playing || [];
+  if(phase === "off") return chosen.length ? fmtText(L.listenoff, listenNames(chosen, mic, "off")) : fmtText(L.listenoffnone, L.navsubs);
+  if(phase !== "listening") return null;
+  if(ls.waiting){
+    if(!chosen.length) return fmtText(L.listenwait0, L.navsubs);
+    return fmtText(chosen.length === 1 ? L.listenwait1 : L.listenwaitn, listenNames(chosen, false, "wait"));
+  }
+  return fmtText(L.listenon, listenNames(playing, mic, "on")) + " · " + base;
+}
+function listenStateLine(st){
+  const ls = st.listen;
+  if(!ls || ls.whole || st.phase !== "listening" || !ls.waiting) return "";
+  const chosen = ls.chosen || [];
+  if(!chosen.length) return L.listenstate0;
+  return fmtText(chosen.length === 1 ? L.listenstate1 : L.listenstaten, listenNames(chosen, false, "wait"));
+}
+async function listenLoad(fresh){
+  if(listenBusy || !window.appListen) return;
+  listenBusy = true;
+  try{
+    const r = JSON.parse(await appListen(!!fresh));
+    listenData = r;
+    listenCap = !!r.capable;
+  }catch(e){}
+  listenBusy = false;
+  renderListen();
+}
+function listenOpen(){ if(!listenData) listenLoad(false); else renderListen(); }
+function listenIcon(p){
+  const b = v=>"data:image/png;base64," + v;
+  if(p.icon16) return '<img class="appico" src="'+b(p.icon16)+'"'+(p.icon32 ? ' srcset="'+b(p.icon16)+' 1x, '+b(p.icon32)+' 2x"' : '')+' width="16" height="16" alt="" aria-hidden="true">';
+  return '<span class="appico letter" aria-hidden="true">'+esc(String(p.name || p.file).charAt(0).toUpperCase())+'</span>';
+}
+function listenLive(p){
+  if(p.state === "gone") return "gone";
+  const lv = listenLv[String(p.file).toLowerCase()];
+  if(lv) return lv.a ? "play" : "quiet";
+  return p.state === "play" ? "play" : "quiet";
+}
+function listenCard(p, i){
+  const on = listenHas(p.file);
+  const meter = '<span class="miclevel appmeter'+(on ? "" : " idle")+'" id="lsn_lvl_'+i+'" aria-hidden="true">'+new Array(LISTEN_BARS).fill("<i></i>").join("")+'</span>';
+  return '<div class="pcard pickable'+(on ? " cur" : "")+'" data-app="'+esc(p.file)+'"><span class="ptop"><input type="checkbox" class="psw"'+(on ? " checked" : "")+' data-sw="'+esc(p.file)+'" aria-label="'+esc(p.name || p.file)+'">'+
+    '<span class="pname"><span class="pnm">'+listenIcon(p)+'<span class="pnmt">'+esc(p.name || p.file)+'</span></span><span class="pdesc"><i class="led"></i><span class="lsnword"></span></span></span>'+meter+'</span></div>';
+}
+function listenToggle(file, on){
+  const has = listenHas(file);
+  if(on === has) return;
+  if(on) listenApps.push(file); else listenApps = listenApps.filter(a=>String(a).toLowerCase() !== String(file).toLowerCase());
+  renderListen();
+}
+function listenSpin(btn){
+  const svg = btn && btn.querySelector("svg");
+  if(svg){ svg.classList.remove("spin"); void svg.offsetWidth; svg.classList.add("spin"); }
+}
+function renderListen(){
+  const all = subsEl("subs_listen_all"), app = subsEl("subs_listen_app");
+  if(!all || !app) return;
+  const m = listenEff(), cant = !listenCap;
+  all.classList.toggle("on", m === "all"); all.classList.toggle("idle", m !== "all");
+  app.classList.toggle("on", m === "apps"); app.classList.toggle("idle", m !== "apps");
+  app.classList.toggle("nofit", cant);
+  subsEl("subs_listen_pick_all").checked = m === "all";
+  const pa = subsEl("subs_listen_pick_app");
+  pa.checked = m === "apps";
+  pa.disabled = cant;
+  subsEl("subs_listen_cant").style.display = cant ? "" : "none";
+  listenBody();
+}
+function listenBody(){
+  const body = subsEl("subs_listen_body");
+  if(!body) return;
+  if(listenEff() !== "apps"){ body.innerHTML = ""; body.dataset.sig = ""; listenWatch(); return; }
+  const progs = (listenData && listenData.programs) || [];
+  const sig = JSON.stringify([!!listenData, progs.map(p=>[p.file, p.name, p.state]), listenApps.map(a=>String(a).toLowerCase()), L.listenhead]);
+  if(body.dataset.sig !== sig){
+    body.dataset.sig = sig;
+    const refresh = '<button type="button" class="iconbtn" id="subs_listen_refresh" title="'+esc(L.listenrefresh)+'" aria-label="'+esc(L.listenrefresh)+'">'+I_REFRESH+'</button>';
+    let html = "";
+    if(listenData && !progs.length) html = '<div class="postnone"><div class="hint nonote">'+esc(L.listenempty)+'</div><div class="acts"><button type="button" class="mini pri" id="subs_listen_reread">'+esc(L.listenrefresh)+'</button></div></div>';
+    else html = '<div class="pickhead"><span>'+esc(L.listenhead)+'</span>'+refresh+'</div>'+(listenData ? '<div id="subs_listen_apps">'+progs.map(listenCard).join("")+'</div>' : '');
+    html += '<div class="hint">'+esc(L.listenwhole)+'</div><div class="note warn" id="subs_listen_note" style="display:none"></div>';
+    body.innerHTML = html;
+    const r1 = subsEl("subs_listen_refresh");
+    if(r1) r1.onclick = e=>{ e.stopPropagation(); listenSpin(r1); listenLoad(true); };
+    const r2 = subsEl("subs_listen_reread");
+    if(r2) r2.onclick = e=>{ e.stopPropagation(); listenLoad(true); };
+    body.querySelectorAll(".pcard[data-app]").forEach(c=>{
+      c.addEventListener("click", e=>{
+        e.stopPropagation();
+        if(e.target.closest("input.psw")) return;
+        const sw = c.querySelector("input.psw");
+        if(sw) sw.click();
+      });
+    });
+    body.querySelectorAll("input.psw").forEach(sw=>{
+      sw.addEventListener("click", e=>e.stopPropagation());
+      sw.addEventListener("change", ()=>listenToggle(sw.dataset.sw, sw.checked));
+    });
+  }
+  listenPaint();
+  listenWatch();
+}
+function listenPaint(){
+  const progs = (listenData && listenData.programs) || [];
+  const box = subsEl("subs_listen_apps");
+  const live = {};
+  progs.forEach((p, i)=>{
+    const st = listenLive(p);
+    live[String(p.file).toLowerCase()] = st;
+    const card = box && box.children[i];
+    if(!card) return;
+    const dot = card.querySelector(".pdesc .led"), word = card.querySelector(".lsnword"), meter = card.querySelector(".appmeter");
+    dot.className = "led" + (st === "play" ? " on" : st === "gone" ? " warn" : "");
+    word.textContent = st === "play" ? L.listenplay : st === "gone" ? L.listengone : L.listenquiet;
+    meter.classList.toggle("gone", st === "gone");
+    meter.classList.toggle("idle", !listenHas(p.file));
+    const lv = listenLv[String(p.file).toLowerCase()];
+    paintMeter(meter, st === "play" && lv ? lv.l : 0);
+  });
+  const note = subsEl("subs_listen_note");
+  if(!note) return;
+  const chosen = progs.filter(p=>listenHas(p.file));
+  let text = "";
+  if(progs.length && !listenApps.length) text = L.listennone;
+  else if(listenApps.length && !chosen.some(p=>live[String(p.file).toLowerCase()] === "play")) text = L.listenwait;
+  note.textContent = text;
+  note.style.display = text ? "" : "none";
+}
+async function listenTick(){
+  if(!window.appListenLevels) return;
+  try{ listenLv = JSON.parse(await appListenLevels()) || {}; }catch(e){ listenLv = {}; }
+  listenPaint();
+}
+function listenRun(){
+  const page = subsEl("p-subs");
+  const on = listenSeen && !document.hidden && !!subsEl("subs_listen_apps") && !!page && page.classList.contains("active");
+  if(on && !listenTimer){ listenTick(); listenTimer = setInterval(listenTick, 200); }
+  if(!on && listenTimer){ clearInterval(listenTimer); listenTimer = 0; }
+}
+function listenWatch(){
+  const box = subsEl("subs_listen_apps");
+  if(!window.IntersectionObserver){ listenSeen = !!box; listenRun(); return; }
+  if(!listenObs) listenObs = new IntersectionObserver(es=>{ listenSeen = es.some(e=>e.isIntersecting); listenRun(); });
+  listenObs.disconnect();
+  listenSeen = false;
+  if(box) listenObs.observe(box);
+  listenRun();
+}
+document.addEventListener("visibilitychange", ()=>listenRun());
+function initListen(){
+  const mic = subsEl("subtitles_mic");
+  if(!mic) return;
+  mic.checked = !!CFG.subtitles_mic;
+  [["subs_listen_pick_all", "all"], ["subs_listen_pick_app", "apps"]].forEach(([id, v])=>{
+    const r = subsEl(id);
+    r.addEventListener("change", ()=>{ if(r.checked){ listenSrc = v; renderListen(); if(v === "apps") listenOpen(); } });
+  });
+  document.querySelectorAll("#subs_listen_card .srccard[data-src]").forEach(c=>{
+    c.addEventListener("click", e=>{
+      if(e.target.closest(".srcpick, .pcard, button, input")) return;
+      if(!c.classList.contains("idle") || c.classList.contains("nofit")) return;
+      const r = c.querySelector("input.srcpick");
+      r.checked = true;
+      r.dispatchEvent(new Event("change", {bubbles: true}));
+    });
+  });
+  renderListen();
+}
 function renderSubsHero(s){
   const box = subsEl("subs_hero");
   if(!box) return;
@@ -4420,7 +4684,11 @@ function renderSubsHero(s){
   if(phase === "loading") title = L.subsloading.replace("%s", st.model || "");
   else if(phase === "restarting") title = L.subsrestart;
   else if(phase === "listening") title = L.subson;
-  const sub = phase === "off" ? L.subsherohint : (st.mode === "live" ? L.subsherolive : L.subsherophrases).replace("%s", st.model || "");
+  let sub = phase === "off" ? L.subsherohint : (st.mode === "live" ? L.subsherolive : L.subsherophrases).replace("%s", st.model || "");
+  const lsn = listenHeroLine(st, sub);
+  if(lsn !== null) sub = lsn;
+  const waiting = phase === "listening" && !!(st.listen && st.listen.waiting);
+  if(led && phase === "listening"){ led.classList.toggle("on", !waiting); led.classList.toggle("warn", waiting); }
   const t = subsEl("subs_hero_title");
   if(t) t.textContent = title;
   const h = subsEl("subs_hero_sub");
@@ -4453,6 +4721,9 @@ function renderSubsState(s){
   if(st.phase === "loading") text = L.subsloading.replace("%s", st.model || "");
   else if(st.phase === "restarting") text = L.subsrestart;
   else if(st.phase === "listening") text = (st.mode === "live" ? L.subslive : L.subsphrases).replace("%s", st.model || "");
+  const lw = listenStateLine(st);
+  if(lw) text = lw;
+  if(st.listen && typeof st.listen.capable === "boolean" && st.listen.capable !== listenCap){ listenCap = st.listen.capable; renderListen(); }
   const line = subsEl("subs_state");
   if(line){ line.textContent = text; line.dataset.phase = st.phase || "off"; }
   const go = subsEl("subs_go");
@@ -5059,6 +5330,7 @@ function initSubs(){
   subsEl("subs_key").onclick = ()=>{ captureFor = "subs"; appCaptureCombo(); };
   subsEl("subs_folder").onclick = ()=>appOpenTranscripts();
   initSubsScheme();
+  initListen();
   subsEl("subs_box_reset").onclick = async ()=>{
     subsBoxReset = true;
     const r = await doSave();
@@ -7166,6 +7438,9 @@ async function doSave(){
     subtitles_translation_only: !!(subsEl("subtitles_translation_only")||{}).checked,
     subtitles_sentences: sentDirty ? !!(subsEl("subtitles_sentences")||{}).checked : null,
     subtitles_layout: subsLayout(),
+    subtitles_source: listenSrc,
+    subtitles_apps: listenApps,
+    subtitles_mic: !!(subsEl("subtitles_mic")||{}).checked,
     models_idle_minutes: parseInt((document.getElementById("models_idle_minutes")||{}).value) || 0,
     stats_typing_wpm: statsWpm,
     stats_period: statsSel.period,
@@ -7218,7 +7493,7 @@ function show(p){
   if(p==="state") refreshState();
   if(p==="history") refreshHistory();
   if(p==="stats") refreshStats();
-  if(p==="subs"){ refreshSubsModel(); renderSubsTr(); }
+  if(p==="subs"){ refreshSubsModel(); renderSubsTr(); if(listenSrc === "apps") listenOpen(); else renderListen(); }
   if(p==="post") refreshLLM();
   if(p==="library"){ refreshLLM(); refreshModels(); }
   document.querySelector(".content").scrollTop = 0;
