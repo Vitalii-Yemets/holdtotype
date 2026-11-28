@@ -247,6 +247,33 @@ func TestEngineWaitsAndPicksUpPrograms(t *testing.T) {
 	}
 }
 
+func TestEngineShortPauseIsNotWaiting(t *testing.T) {
+	sys := newFakeSys()
+	c := newClock()
+	var lg logs
+	e, err := NewEngine(sys, rate, Want{Apps: Apps{"chrome.exe"}}, lg.f, c.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	sys.mu.Lock()
+	sys.sessions = []Session{{PID: 21}}
+	sys.mu.Unlock()
+	c.t = c.t.Add(time.Second)
+	e.Scan()
+	if st := e.Status(); st.Waiting || !reflect.DeepEqual(st.Listening, []string{"chrome.exe"}) {
+		t.Fatalf("a second of a quiet session is a pause, not waiting: %+v", st)
+	}
+	c.t = c.t.Add(waitHold)
+	e.Scan()
+	if st := e.Status(); !st.Waiting {
+		t.Fatalf("a longer quiet session is waiting: %+v", st)
+	}
+	if lg.has("waiting, none") != true {
+		t.Fatal("the wait is logged once it is real")
+	}
+}
+
 func TestEngineChangesChoiceInPlace(t *testing.T) {
 	sys := newFakeSys()
 	c := newClock()

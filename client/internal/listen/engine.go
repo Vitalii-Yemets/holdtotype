@@ -58,6 +58,7 @@ const (
 	MicFailed = "failed"
 
 	retryAfter = 10 * time.Second
+	waitHold   = 3 * time.Second
 )
 
 type Status struct {
@@ -98,6 +99,8 @@ type Engine struct {
 	closed    bool
 	lastWait  int
 	lastHeard string
+	lastPlay  time.Time
+	lastList  []string
 
 	stopCh chan struct{}
 	runs   sync.Once
@@ -364,10 +367,10 @@ func (e *Engine) Scan() {
 			mic.Close()
 		}
 	}
-	e.status = e.makeStatus(progs)
+	e.status = e.makeStatus(progs, now)
 }
 
-func (e *Engine) makeStatus(progs []Program) Status {
+func (e *Engine) makeStatus(progs []Program, now time.Time) Status {
 	w := e.want
 	st := Status{Whole: w.Whole, Chosen: append([]string(nil), w.Apps...), Captures: len(e.progs)}
 	switch {
@@ -401,6 +404,11 @@ func (e *Engine) makeStatus(progs []Program) Status {
 				}
 			}
 		}
+	}
+	if len(st.Listening) > 0 {
+		e.lastPlay, e.lastList = now, st.Listening
+	} else if !e.lastPlay.IsZero() && now.Sub(e.lastPlay) < waitHold && len(e.progs) > 0 {
+		st.Listening = append([]string(nil), e.lastList...)
 	}
 	st.Waiting = len(st.Listening) == 0
 	wait := 0
