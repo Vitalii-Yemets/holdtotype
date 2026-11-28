@@ -4483,9 +4483,16 @@ let listenData = null, listenBusy = false, listenCap = true, listenLv = {}, list
 const LISTEN_BARS = 12;
 function listenHas(f){ const k = String(f).toLowerCase(); return listenApps.some(a=>String(a).toLowerCase() === k); }
 function listenEff(){ return listenSrc === "apps" && listenCap ? "apps" : "all"; }
+const UK_VOWELS = "аеєиіїоуюяaeiouy";
+function ukAnd(a, b){
+  const last = String(a).trim().slice(-1).toLowerCase(), first = String(b).trim().charAt(0).toLowerCase();
+  const letter = c=>c !== "" && c.toLowerCase() !== c.toUpperCase();
+  return letter(last) && UK_VOWELS.includes(last) && letter(first) && !UK_VOWELS.includes(first) ? " й " : " і ";
+}
+function listenAnd(a, b){ return CFG._ui_lang === "uk" ? ukAnd(a, b) : L.listenand; }
 function listenJoin(items){
   if(items.length < 2) return items.join("");
-  return items.slice(0, -1).join(L.listensep) + L.listenand + items[items.length - 1];
+  return items.slice(0, -1).join(L.listensep) + listenAnd(items[items.length - 2], items[items.length - 1]) + items[items.length - 1];
 }
 function listenNames(names, mic, ctx){
   const items = [];

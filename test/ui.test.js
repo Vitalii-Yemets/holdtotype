@@ -2098,6 +2098,10 @@ function check(name, actual, expected) {
       "listening to the microphone; the chosen programs are not playing sound yet · " + base,
       "listening to the microphone; no programs are chosen · " + base,
     ]);
+    check("Ukrainian joins with й between a vowel and a consonant and with і otherwise, in both alphabets", [
+      w.ukAnd("програми", "мікрофон"), w.ukAnd("Zoom Meetings", "Google Chrome"), w.ukAnd("Zoom Meetings", "мікрофон"), w.ukAnd("Spotify", "мікрофон"),
+      w.ukAnd("ще 2 програми", "Google Chrome"), w.ukAnd("програми", "оперу"), w.ukAnd("Zoom", "Edge"), w.ukAnd("Teams 2", "мікрофон"),
+    ], [" й ", " і ", " і ", " й ", " й ", " і ", " і ", " і "]);
     w.listenAnswer = { capable: true, programs: [{ file: "Zoom.exe", name: "Zoom Meetings", state: "gone", icon16: "iVBORw0KGgo=", icon32: "iVBORw0KGgo=" }] };
     w.eval("listenApps = ['Zoom.exe']");
     await w.listenLoad(true);
