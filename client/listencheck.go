@@ -58,6 +58,14 @@ func runListenCheck(args []string) {
 		log.Printf("listencheck: %s | name %q | state %s | chosen %v | level %.3f | icon 16: %s | icon 32: %s",
 			it.File, it.Name, it.State, it.Chosen, it.Level, pngSize(it.Icon16), pngSize(it.Icon32))
 	}
+	if perr == nil && serr == nil {
+		for _, it := range items {
+			logListenPlan(t, sessions, it.File+" alone", listen.Apps{it.File})
+		}
+		if cfg.SubtitlesSource.Apps() && len(cfg.SubtitlesApps) > 0 {
+			logListenPlan(t, sessions, "the chosen programs", cfg.SubtitlesApps)
+		}
+	}
 	start = time.Now()
 	if _, err := listenPrograms(cfg.SubtitlesApps, cfg.SubtitlesAppPaths, true); err == nil {
 		log.Printf("listencheck: the list again, icons from the cache, in %d ms", time.Since(start).Milliseconds())
@@ -88,6 +96,30 @@ func runListenCheck(args []string) {
 	st := listenStateOf(cfg, nil)
 	log.Printf("listencheck: the subtitles card without a run: whole %v, capable %v, microphone %s, chosen %q", st.Whole, st.Capable, st.Mic, st.Chosen)
 	log.Printf("listencheck: done")
+}
+
+func logListenPlan(t listen.Table, sessions []listen.Session, what string, apps listen.Apps) {
+	rule := listen.Rule{System: winaudio.SystemRoot()}
+	self := winaudio.Self()
+	plan := rule.Plan(t, sessions, apps, self, nil, nil)
+	own := 0
+	for pid := range t {
+		if root, ok := t[rule.Root(t, pid)]; ok && pid != self && apps.Has(listen.FileOf(root.Path)) {
+			own++
+		}
+	}
+	var through []string
+	for _, tg := range plan.Targets {
+		through = append(through, fmt.Sprintf("process %d (%s, program root %d)", tg.PID, listen.FileOf(t[tg.PID].Path), rule.Root(t, tg.PID)))
+	}
+	if len(through) == 0 {
+		log.Printf("listencheck: %s: no process to listen through now, %d processes of the program", what, own)
+	} else {
+		log.Printf("listencheck: %s: heard through %s, of %d processes of the program, %d with a sound session inside a captured tree", what, strings.Join(through, ", "), own, len(plan.Within))
+	}
+	for _, x := range plan.Together {
+		log.Printf("listencheck: %s: %s (process %d) would be heard together with %s, being inside the tree of process %d", what, x.File, x.PID, x.With, x.Through)
+	}
 }
 
 type checkSys struct {
