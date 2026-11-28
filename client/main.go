@@ -700,6 +700,14 @@ func main() {
 			runSubcheck(os.Args[1:][i+1:])
 			return
 		}
+		if arg == "-listencheck" {
+			runListenCheck(os.Args[1:][i+1:])
+			return
+		}
+		if arg == "-listenplay" {
+			runListenPlay(os.Args[1:][i+1:])
+			return
+		}
 		if arg == "-subwindow" {
 			runSubwindowDemo(os.Args[1:][i+1:])
 			return
@@ -1488,7 +1496,6 @@ func (a *App) handleCancel() {
 		}
 	}
 }
-
 
 func (a *App) handleDown(profileID string, waited bool) {
 	cfg := a.snapshot()

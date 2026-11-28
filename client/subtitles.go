@@ -17,6 +17,7 @@ import (
 
 	"holdtotype/internal/evqueue"
 	"holdtotype/internal/fastpack"
+	"holdtotype/internal/listen"
 	"holdtotype/internal/livetail"
 	"holdtotype/internal/ovplace"
 	"holdtotype/internal/replace"
@@ -273,7 +274,7 @@ func startSubtitlesRun(a *App, cfg *Config, opts subOptions) (*subRun, error) {
 	}
 	var lb subSound = opts.sound
 	if lb == nil {
-		dev, err := openLoopback()
+		dev, err := openListenSound(newListenSys(cfg), listenWant(cfg))
 		if err != nil {
 			return nil, &subError{subErrDevice, err.Error()}
 		}
@@ -2199,6 +2200,11 @@ func (a *App) subtitlesConfigChanged() {
 	if cur := r.target(); cur != nil && !cur.same(t) {
 		r.restart(t)
 	}
+	if es, ok := r.cap.(*engineSound); ok {
+		if err := es.set(listenWant(cfg)); err != nil {
+			log.Printf("listen: the new choice cannot be heard: %v", err)
+		}
+	}
 	r.syncTranslation(cfg, t)
 	r.syncSentences(cfg, t)
 	r.refreshShown()
@@ -2255,7 +2261,22 @@ func runSubcheck(args []string) {
 		at int
 	}
 	var toggles []trToggle
+	micWav, appWav := "", ""
 	for _, a := range args[min(1, len(args)):] {
+		if v, ok := strings.CutPrefix(a, "apps="); ok {
+			cfg.SubtitlesSource = listen.SourceApps
+			cfg.SubtitlesApps = listen.CleanApps(strings.Split(v, ","))
+			log.Printf("subcheck: subtitles listen to the programs %q", []string(cfg.SubtitlesApps))
+			continue
+		}
+		if v, ok := strings.CutPrefix(a, "mic="); ok {
+			micWav = v
+			continue
+		}
+		if v, ok := strings.CutPrefix(a, "appwav="); ok {
+			appWav = v
+			continue
+		}
 		if strings.HasSuffix(strings.ToLower(a), ".wav") {
 			file = a
 			continue
@@ -2316,7 +2337,19 @@ func runSubcheck(args []string) {
 		}
 	}
 	opts := subOptions{logLive: true}
-	if file != "" {
+	if micWav != "" || appWav != "" {
+		want := listen.Want{Mic: micWav != ""}
+		if appWav != "" {
+			want.Apps = listen.Apps{wavProgram}
+		}
+		es, err := openListenSound(&wavSys{mic: micWav, app: appWav}, want)
+		if err != nil {
+			log.Printf("subcheck: the files cannot be mixed: %v", err)
+			return
+		}
+		opts.sound = es
+		log.Printf("subcheck: a file in place of the microphone (%q) is mixed with a file in place of a program (%q) for %d s", micWav, appWav, seconds)
+	} else if file != "" {
 		ws, werr := openWavSound(file)
 		if werr != nil {
 			log.Printf("subcheck: the file %s cannot be used: %v", file, werr)
@@ -2324,6 +2357,8 @@ func runSubcheck(args []string) {
 		}
 		opts.sound = ws
 		log.Printf("subcheck: playing %s (%.1f s of sound) for %d s, silence after its end", file, ws.seconds(), seconds)
+	} else if cfg.SubtitlesSource.Apps() {
+		log.Printf("subcheck: listening to the chosen programs for %d s", seconds)
 	} else {
 		log.Printf("subcheck: listening to the computer's sound for %d s", seconds)
 	}
@@ -2368,10 +2403,21 @@ func runSubcheck(args []string) {
 			app.subtitlesConfigChanged()
 		}()
 	}
-	select {
-	case <-time.After(time.Duration(seconds) * time.Second):
-		r.stop("the check time is over", subStopDrain)
-	case <-r.done():
+	report := time.NewTicker(10 * time.Second)
+	defer report.Stop()
+	deadline := time.After(time.Duration(seconds) * time.Second)
+wait:
+	for {
+		select {
+		case <-report.C:
+			logListenStats(r.cap)
+		case <-deadline:
+			logListenStats(r.cap)
+			r.stop("the check time is over", subStopDrain)
+			break wait
+		case <-r.done():
+			break wait
+		}
 	}
 	<-r.done()
 	app.qualityShutdown()
