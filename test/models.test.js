@@ -74,7 +74,7 @@ function open(lang, cfgPatch, setup) {
         appModelDl: async (id) => { S.calls.push("dl:" + id); S.states[id] = "downloading"; },
         appModelCancel: async (id) => { S.calls.push("cancel:" + id); if (S.states[id] === "downloading") S.states[id] = "absent"; return true; },
         appModelDel: async (id, force) => { S.calls.push("del:" + id + ":" + force); S.states[id] = "absent"; delete S.loaded[id]; return "Deleted"; },
-        appUnloadEngines: async () => { S.calls.push("unload"); S.loaded = {}; S.llm.forEach((m) => { m.loaded = false; }); },
+        appUnloadEngines: async () => { S.calls.push("unload"); if (S.hold) await S.hold; S.loaded = {}; S.llm.forEach((m) => { m.loaded = false; }); },
         appUnloadRecognition: async () => { S.calls.push("unloadrec"); S.loaded = {}; },
         appModelLink: (id) => { S.calls.push("link:" + id); },
         appLLM: async () => json({ installed: S.llm, downloads: S.llmDl, ram: 16384, ram_free: 9000 }),
@@ -105,7 +105,7 @@ function open(lang, cfgPatch, setup) {
         },
         appState: async () => json({ subtitles: { phase: "off" }, subs_tr: { choice: "quality", missing: "", pair: "", model: trmView(S), fast: { exe: true, pairs: [], offer: [], used: 0 } },
           subs_place: { position: "bottom", custom: {} }, hotkey: "ctrl+win", mic: "Mic", engine: "", llm: "a.gguf", ram: "", last: "", last_meta: "", ready: S.ready !== false, status: S.status || "Ready",
-          status_line: S.statusLine || "Ready", active_model: "Nemotron 3.5", active_state: "ready", active_lang: "RU", assigned: [], installed_models: S.installedModels || [], loaded_now: Object.keys(S.loaded).length ? "Nemotron 3.5" : "",
+          status_line: S.statusLine || "Ready", active_model: "Nemotron 3.5", active_state: "ready", active_lang: "RU", assigned: [], installed_models: S.installedModels || [], loaded_now: (Object.keys(S.loaded).length ? ["Nemotron 3.5"] : []).concat(S.llm.filter((m) => m.loaded).map((m) => m.file.replace(/\.gguf$/, ""))).join(" + "),
           llm_ok: true, mic_ok: true, last_at: 0, last_app: "", remote: false, backend_err: "", post_err: "", stt_broken: false, whisper_now: false, enabled: true, autostart: false,
           disk_mb: 0, ram_mb: 16384, ram_free_mb: 9000, badges: { mic: "", models: "", system: "" },
           post_on: true, post_model: "a", post_size: 1066, post_installed: S.llm.length, post_remote: false, post_prompts: 1, punct: Object.assign({}, S.punct) }),
@@ -211,8 +211,25 @@ function open(lang, cfgPatch, setup) {
   S.loaded = { "nemotron-3.5": true }; S.llm[0].loaded = true; await refresh();
   S.calls.length = 0;
   tab("state"); await w.refreshState(); await sleep(150);
-  d.getElementById("state_unload").click(); await sleep(300);
+  const unloadBtn = d.getElementById("state_unload");
+  const inMemory = () => d.getElementById("state_mem_sub").textContent.split(" · ")[0];
+  const toastText = () => d.getElementById("st_saved").textContent;
+  check("the memory line on Status names the recognizer and the editor, and Unload is active", [inMemory(), unloadBtn.disabled], ["in memory: Nemotron 3.5 + a", false]);
+  w.toast(" ", "ok");
+  let letGo; S.hold = new Promise((r) => { letGo = r; });
+  unloadBtn.click();
+  check("a press makes Unload inactive at once, before any message", [unloadBtn.disabled, toastText()], [true, " "]);
+  await w.refreshState(); unloadBtn.click(); unloadBtn.onclick(); await sleep(50);
+  check("a refresh during the unload keeps it inactive and a second press does not reach the program", [unloadBtn.disabled, S.calls.slice()], [true, ["unload"]]);
+  letGo(); S.hold = null; await sleep(300);
   check("the Unload button on Status unloads everything", S.calls.slice(), ["unload"]);
+  check("then it says so, the line says nothing is in memory and the button is inactive", [toastText(), inMemory(), unloadBtn.disabled], ["Unloaded", "in memory: nothing", true]);
+  unloadBtn.click(); await sleep(50);
+  check("a press with nothing in memory does not reach the program", S.calls.slice(), ["unload"]);
+  S.llm[0].loaded = true; await w.refreshState();
+  check("with only the editor in memory the line names it and Unload is active", [inMemory(), unloadBtn.disabled], ["in memory: a", false]);
+  S.calls.length = 0; unloadBtn.click(); await sleep(300);
+  check("and the editor alone can be unloaded from Status", [S.calls.slice(), inMemory(), unloadBtn.disabled], [["unload"], "in memory: nothing", true]);
   tab("library"); await refresh();
   check("and every chip goes", [!!row("asr:nemotron-3.5").querySelector(".pchip"), !!row("llm:a.gguf").querySelector(".pchip")], [false, false]);
 

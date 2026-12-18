@@ -5449,7 +5449,7 @@ async function refreshState(){
     .replace("%s", ((s.disk_mb || 0) / 1024).toFixed(1)));
   led("state_mem_led", freeMB > totalMB * 0.25, freeMB <= totalMB * 0.25);
   const unload = document.getElementById("state_unload");
-  if(unload) unload.disabled = !s.loaded_now;
+  if(unload) unload.disabled = !s.loaded_now || !!unload.dataset.busy;
 
   renderQuickCards(s);
   renderStateModels(s);
@@ -6281,7 +6281,15 @@ function initStateScreen(){
   const enable = document.getElementById("state_enable");
   if(enable) enable.onclick = async ()=>{ await appToggleEnabled(); refreshState(); };
   const unload = document.getElementById("state_unload");
-  if(unload) unload.onclick = async ()=>{ await appUnloadEngines(); refreshState(); };
+  if(unload) unload.onclick = async ()=>{
+    if(unload.dataset.busy) return;
+    unload.dataset.busy = "1";
+    unload.disabled = true;
+    await appUnloadEngines();
+    delete unload.dataset.busy;
+    toast(L.unloaded, "ok");
+    refreshState();
+  };
   const srvGo = document.getElementById("state_srv_go");
   if(srvGo) srvGo.onclick = ()=>jumpTo("system:stt_srv_card");
   const updBtn = document.getElementById("state_upd_btn");

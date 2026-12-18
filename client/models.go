@@ -1206,8 +1206,13 @@ func (a *App) loadedModelsLine() string {
 		names = append(names, modelNameForPath(p))
 	}
 	sort.Strings(names)
-	if len(names) == 0 {
-		return tr("state.loaded.none")
+	if a.editorEng.live() != nil {
+		cfg := a.snapshot()
+		name, _ := postModelNow(cfg)
+		if name == "" {
+			name = strings.TrimSuffix(filepath.Base(cfg.LLMModel), ".gguf")
+		}
+		names = append(names, name)
 	}
 	return strings.Join(names, " + ")
 }
