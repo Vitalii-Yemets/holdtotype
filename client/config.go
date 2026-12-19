@@ -187,6 +187,10 @@ type Config struct {
 	SubtitlesAppPaths listen.AppPaths `json:"subtitles_app_paths"`
 	SubtitlesMic      listen.Flag     `json:"subtitles_mic"`
 
+	MeetingAuto     bool   `json:"meeting_auto"`
+	MeetingLanguage string `json:"meeting_language"`
+	MeetingPort     int    `json:"meeting_port"`
+
 	CanaryTarget string `json:"-"`
 }
 
@@ -292,6 +296,7 @@ func defaultConfig() *Config {
 		SubtitlesSource:   listen.SourceAll,
 		SubtitlesApps:     listen.Apps{},
 		SubtitlesAppPaths: listen.AppPaths{},
+		MeetingPort:       defaultMeetingPort,
 	}
 }
 
@@ -722,6 +727,7 @@ func validPresetLang(code string) bool {
 const (
 	defaultSubtitlesLines = 3
 	defaultTranslatePort  = 8914
+	defaultMeetingPort    = 8915
 	minSubtitlesLines     = 2
 	maxSubtitlesLines     = 8
 )
@@ -748,6 +754,12 @@ func cleanSubtitles(cfg *Config) bool {
 	}
 	if cfg.TranslatePort <= 0 || cfg.TranslatePort > 65535 {
 		cfg.TranslatePort = defaultTranslatePort
+	}
+	if cfg.MeetingPort <= 0 || cfg.MeetingPort > 65535 {
+		cfg.MeetingPort = defaultMeetingPort
+	}
+	if !validMeetingLang(cfg.MeetingLanguage) {
+		cfg.MeetingLanguage = ""
 	}
 	cfg.SubtitlesSource = listen.CleanSource(string(cfg.SubtitlesSource))
 	cfg.SubtitlesApps = listen.CleanApps(cfg.SubtitlesApps)

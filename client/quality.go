@@ -25,6 +25,8 @@ const (
 	gpuExeName    = "llama-server-gpu.exe"
 	trModelKey    = "trmodel"
 	qualityThread = 4
+
+	translateContext = 4096
 )
 
 type qualityFail struct {
@@ -247,7 +249,17 @@ func gpuEngine(cfg *Config) (engineSpec, error) {
 	return gpuEngineFor(cfg, m, filepath.Join("models", m.File))
 }
 
+type gpuWant struct {
+	context int
+	freeMB  int
+	port    int
+}
+
 func gpuEngineFor(cfg *Config, m trmodel.Model, path string) (engineSpec, error) {
+	return gpuEngineWith(cfg, m, path, gpuWant{context: translateContext, freeMB: m.FreeMB, port: cfg.TranslatePort})
+}
+
+func gpuEngineWith(cfg *Config, m trmodel.Model, path string, want gpuWant) (engineSpec, error) {
 	fit := cardFor(m)
 	if !fit.fits {
 		return engineSpec{}, &qualityFail{"card", "no graphics card fits " + m.Name + ": " + fit.why}
@@ -272,8 +284,8 @@ func gpuEngineFor(cfg *Config, m trmodel.Model, path string) (engineSpec, error)
 		}
 		return engineSpec{}, &qualityFail{"device", fmt.Sprintf("the graphics card %s is not among the Vulkan devices (%s)", card.Name, strings.Join(seen, ", "))}
 	}
-	if dev.FreeMB < m.FreeMB {
-		return engineSpec{}, &qualityFail{"memory", fmt.Sprintf("%d MB of the memory of %s are free, %d MB are needed for %s", dev.FreeMB, card.Name, m.FreeMB, m.Name)}
+	if dev.FreeMB < want.freeMB {
+		return engineSpec{}, &qualityFail{"memory", fmt.Sprintf("%d MB of the memory of %s are free, %d MB are needed for %s", dev.FreeMB, card.Name, want.freeMB, m.Name)}
 	}
 	log.Printf("graphics card engine: device %s (%s), %d MB of %d MB free, model %s", dev.ID, dev.Name, dev.FreeMB, dev.TotalMB, m.Name)
 	args := []string{
@@ -281,14 +293,14 @@ func gpuEngineFor(cfg *Config, m trmodel.Model, path string) (engineSpec, error)
 		"--device", dev.ID,
 		"-ngl", "999",
 		"-t", strconv.Itoa(min(cfg.Threads, qualityThread)),
-		"-c", "4096",
+		"-c", strconv.Itoa(want.context),
 	}
 	args = append(args, m.ChatArgs...)
 	return engineSpec{
 		label: "llama-server-gpu",
 		tag:   m.Key(),
 		exe:   exe,
-		port:  cfg.TranslatePort,
+		port:  want.port,
 		args:  args,
 		wait:  2 * time.Minute,
 	}, nil
@@ -309,10 +321,10 @@ func asQualityFail(err error) *qualityFail {
 	return &qualityFail{code, logText(err)}
 }
 
-func (a *App) qualityWarmUp() *llmFlight { return a.warmEngine(&a.gpuEng, gpuEngine) }
+func (a *App) qualityWarmUp() *llmFlight { return a.warmEngine(&a.gpuEng, a.qualityEngine) }
 
 func (a *App) qualityWait(ctx context.Context) (*llamaServer, error) {
-	return asLlama(a.waitEngine(ctx, &a.gpuEng, gpuEngine, "the translation model is still starting"))
+	return asLlama(a.waitEngine(ctx, &a.gpuEng, a.qualityEngine, "the translation model is still starting"))
 }
 
 func (a *App) qualityShutdown() {
@@ -483,6 +495,9 @@ func (a *App) trModelDelete(id string) string {
 	}
 	if a.gpuEng.liveTag() == m.Key() {
 		a.qualityShutdown()
+	}
+	if m.ID == meetModelID {
+		defer a.meetGiveUpModel()()
 	}
 	err := trmodel.Remove("models", m.Spec())
 	forgetTrModelCheck()

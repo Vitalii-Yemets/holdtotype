@@ -899,6 +899,7 @@ type stateOut struct {
 	SubsTr      subTrState      `json:"subs_tr"`
 	Punct       punctState      `json:"punct"`
 	SubsPlace   subPlaceState   `json:"subs_place"`
+	Meet        meetState       `json:"meet"`
 	UpdChecked  int64           `json:"upd_checked"`
 	UpdVersion  string          `json:"upd_version"`
 	Badges      struct {
@@ -1165,6 +1166,7 @@ func (a *App) stateSnapshot() string {
 		SubsTr:      a.subtitlesTranslator(cfg),
 		Punct:       punctStateNow(cfg),
 		SubsPlace:   subPlaceState{Position: cfg.SubtitlesPos, Custom: cfg.SubtitlesXY},
+		Meet:        a.meetState(cfg),
 	}
 	a.mu.Lock()
 	st.UpdVersion = a.updVer

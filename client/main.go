@@ -84,6 +84,7 @@ type App struct {
 	editorEng  engineSlot
 	gpuEng     engineSlot
 	fastEng    engineSlot
+	meet       meetings
 	hook       *hotkeyHook
 	enabled    bool
 	ready      bool
@@ -698,6 +699,10 @@ func main() {
 		}
 		if arg == "-subcheck" {
 			runSubcheck(os.Args[1:][i+1:])
+			return
+		}
+		if arg == "-meetcheck" {
+			runMeetCheck(os.Args[1:][i+1:])
 			return
 		}
 		if arg == "-listencheck" {
@@ -2477,6 +2482,7 @@ func (a *App) onExit() {
 		srv.stop()
 	}
 	a.stopAltEngine()
+	a.meetClose()
 	a.editorEng.shutdown()
 	a.gpuEng.shutdown()
 	a.fastEng.shutdown()

@@ -62,5 +62,8 @@
   "subtitles_model": "",
   "subtitles_topic": true,
   "translate_port": 8914,
+  "meeting_auto": false,
+  "meeting_language": "",
+  "meeting_port": 8915,
   "wizard_done": false
 }

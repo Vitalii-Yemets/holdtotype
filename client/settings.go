@@ -174,6 +174,8 @@ type settingsForm struct {
 	SubtitlesLanguage *string                  `json:"subtitles_language"`
 	SubtitlesHotkey   *string                  `json:"subtitles_hotkey"`
 	SubtitlesSave     *bool                    `json:"subtitles_save"`
+	MeetingAuto       *bool                    `json:"meeting_auto"`
+	MeetingLanguage   *string                  `json:"meeting_language"`
 	SubtitlesLines    *int                     `json:"subtitles_lines"`
 	SubtitlesSize     *string                  `json:"subtitles_size"`
 	SubtitlesXY       *map[string]ovplace.Frac `json:"subtitles_custom"`
@@ -419,6 +421,31 @@ func (a *App) settingsThread(tab string, attempt int) {
 		})
 		_ = w.Bind("appOpenTranscripts", func() {
 			openTranscriptsFolder()
+		})
+		_ = w.Bind("appMeetings", func(query string) string {
+			return a.meetListJSON(query)
+		})
+		_ = w.Bind("appMeeting", func(id string) string {
+			return a.meetJSON(id)
+		})
+		_ = w.Bind("appMeetingMake", func(id string, again bool) string {
+			return a.meetAdd(id, again)
+		})
+		_ = w.Bind("appMeetingStop", func(id string) {
+			a.meetStop(id)
+		})
+		_ = w.Bind("appMeetingDelete", func(id string) string {
+			return a.meetDelete(id)
+		})
+		_ = w.Bind("appMeetingOpen", func(id, kind string) bool {
+			return a.meetOpen(id, kind)
+		})
+		_ = w.Bind("appMeetingCopy", func(text string) string {
+			if err := setClipboardText(text); err != nil {
+				log.Printf("copying a summary: %v", err)
+				return listsAnswer(listsReply{Text: trf("copy.fail", humanError(err))})
+			}
+			return listsAnswer(listsReply{OK: true, Text: tr("copy.ok")})
 		})
 		_ = w.Bind("appModelLink", func(id string) {
 			if m := findModel(id); m != nil && m.LinkURL != "" {
@@ -1032,6 +1059,12 @@ func (a *App) applySettings(f *settingsForm) saveResult {
 	if f.SubtitlesSave != nil {
 		c.SubtitlesSave = *f.SubtitlesSave
 	}
+	if f.MeetingAuto != nil {
+		c.MeetingAuto = *f.MeetingAuto
+	}
+	if f.MeetingLanguage != nil && validMeetingLang(*f.MeetingLanguage) {
+		c.MeetingLanguage = *f.MeetingLanguage
+	}
 	if f.SubtitlesLines != nil && *f.SubtitlesLines >= minSubtitlesLines && *f.SubtitlesLines <= maxSubtitlesLines {
 		c.SubtitlesLines = *f.SubtitlesLines
 	}
@@ -1227,6 +1260,8 @@ func settingsHTML(cfg *Config, tab string) string {
 		"subtitles_language":      cfg.SubtitlesLanguage,
 		"subtitles_hotkey":        cfg.SubtitlesHotkey,
 		"subtitles_save":          cfg.SubtitlesSave,
+		"meeting_auto":            cfg.MeetingAuto,
+		"meeting_language":        cfg.MeetingLanguage,
 		"subtitles_lines":         cfg.SubtitlesLines,
 		"subtitles_size":          cfg.SubtitlesSize,
 		"subtitles_position":      cfg.SubtitlesPos,

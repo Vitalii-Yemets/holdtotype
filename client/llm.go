@@ -620,6 +620,14 @@ func (e *engineSlot) live() engineProc {
 	return nil
 }
 
+func (e *engineSlot) starting() bool {
+	if e.startMu.TryLock() {
+		e.startMu.Unlock()
+		return false
+	}
+	return true
+}
+
 func (e *engineSlot) liveTag() string {
 	e.mu.Lock()
 	defer e.mu.Unlock()

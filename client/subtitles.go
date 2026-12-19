@@ -232,6 +232,7 @@ type subRun struct {
 	engModel  string
 
 	files *subtitles.Files
+	saved bool
 
 	trMu       sync.Mutex
 	tr         *subTranslator
@@ -691,6 +692,7 @@ func (r *subRun) finish() {
 	}
 	r.board.SetHearing(false)
 	path, trPaths := r.files.Close()
+	r.saved = path != "" || trPaths != ""
 	r.mu.Lock()
 	name, port, shared, model := r.engName, r.engPort, r.engShared, r.engModel
 	r.mu.Unlock()
@@ -2062,6 +2064,7 @@ func (a *App) startSubtitles() {
 		if kind := r.failure(); kind != "" {
 			a.subFlash(kind)
 		}
+		go a.meetAfterRun(r)
 	}})
 	if err != nil {
 		log.Printf("subtitles: did not start: %s", logText(err))
