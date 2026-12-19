@@ -8,7 +8,7 @@ const settings = fs.readFileSync(path.join(root, "settings.go"), "utf8");
 const LANGS = ["en", "ru", "uk", "de", "fr", "es", "it", "pl"];
 const NAMES = { "{app}": "HoldToType", "{exe}": "holdtotype.exe", "{setup}": "holdtotype-setup.exe", "{log}": "holdtotype.log", "{zip}": "holdtotype-portable.zip" };
 
-const TABS = { state: "s-state", system: "s-system", library: "s-library", mic: "s-mic", history: "s-hist", dictation: "s-dict", models: "s-models", text: "s-rules", post: "s-post", subs: "s-subs", stats: "s-stats" };
+const TABS = { state: "s-state", system: "s-system", library: "s-library", mic: "s-mic", history: "s-hist", dictation: "s-dict", models: "s-models", text: "s-rules", post: "s-post", subs: "s-subs", meetings: "s-meet", stats: "s-stats" };
 
 const SKIP = {
   S_SUBS_OFF: "the heading of the subtitles block on its tab is their state, not a setting",
@@ -18,6 +18,11 @@ const EXTRA = {
   system: { keys: ["S_THREADS", "S_AUTOSTART", "S_PORT", "S_SERVEREXE"], why: "the rows of the recognition server dialog are built by the page script" },
   mic: { keys: ["S_MIC_REFRESH"], why: "the refresh button of the microphone list is built by the page script" },
   models: { keys: ["S_LANG_KEY"], why: "the shortcut row of an unfolded language is built by the page script" },
+};
+
+EXTRA.meetings = {
+  keys: ["S_MEET_MAKE", "S_MEET_REDO", "S_CONTACT_COPY", "S_MEET_DEL", "S_MEET_FILE", "S_MEET_BRIEF", "S_MEET_DECIDED", "S_MEET_TODO", "S_MEET_OPEN", "S_MEET_TOPICS", "S_MEET_TALK"],
+  why: "a meeting and its summary are built by the page script",
 };
 
 const failures = [];

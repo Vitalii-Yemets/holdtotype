@@ -1525,6 +1525,22 @@ var settingsStrings = map[string]map[string]string{
 			"<tr><td>Сохранять расшифровку</td><td>Каждый запуск пишет текстовый файл в папку transcripts рядом с программой: первая строка с датой, языком и моделью, затем каждая готовая строка со временем, когда она началась. Пока первая строка не готова, ничего не пишется. Когда перевод включён, в имени файла расшифровки стоят original и код языка речи, а рядом появляется второй файл, с translation и кодом языка перевода, например 2026-11-12_10-18-29_original_EN.txt и 2026-11-12_10-18-29_translation_RU.txt. Строка «Папка расшифровок» показывает, где они лежат, а кнопка «Открыть папку» открывает эту папку.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">Собеседники должны знать, что их речь записывается текстом.</div>" +
+			"<p class=\"wh\" id=\"s-meet\">Вкладка «Встречи»</p>" +
+			"<p>Встреча — это разговор, который субтитры сохранили в файл: звонок, лекция или видео длиннее минуты. Вкладка показывает их все, от новых к старым, и поиск у заголовка списка ищет не только в сводках, но и в самих разговорах. Нажмите на карточку, и встреча откроется; стрелка слева от названия, Esc или нажатие на «Встречи» в меню возвращают к списку.</p>" +
+			"<p>Для любой встречи можно получить сводку: что обсудили, что решили и что нужно сделать. Настройки сводки стоят под списком, в блоке «Сводка».</p>" +
+			"<table class=\"hopt\">" +
+			"<tr><td>Сделать сводку</td><td>Кнопка на карточке встречи и внутри неё. Если модели ещё нет, программа спросит, скачать ли её, и напишет сводку, когда модель будет готова. Несколько встреч встают в очередь, крестик рядом с ходом работы останавливает её.</td></tr>" +
+			"<tr><td>Делать сводку сразу после встречи</td><td>Когда вы останавливаете субтитры, сводка пишется сама, если разговор шёл дольше пяти минут. Выключено, пока вы не включите.</td></tr>" +
+			"<tr><td>Язык сводки</td><td>На каком языке писать, на каком бы ни говорили. Уже готовые сводки от этого не меняются.</td></tr>" +
+			"<tr><td>Коротко · Решили · Сделать · Вопросы без ответа · О чём говорили</td><td>Разделы сводки; пустых разделов нет. Слева от пункта — время, когда об этом говорили: нажмите на пункт, и в разговоре откроется это место.</td></tr>" +
+			"<tr><td>Разговор</td><td>Весь текст встречи со временем. Если субтитры переводились, переключатель показывает перевод или оригинал. Стрелка рядом — «Открыть файл расшифровки».</td></tr>" +
+			"<tr><td>Скопировать</td><td>Кладёт сводку текстом в буфер обмена, чтобы вставить её в письмо или чат.</td></tr>" +
+			"<tr><td>Сделать заново</td><td>Пишет сводку ещё раз и заменяет прежнюю.</td></tr>" +
+			"<tr><td>Удалить встречу</td><td>Убирает расшифровку, перевод и сводку в корзину Windows. На флешке и на сетевом диске корзины нет, там файлы удаляются насовсем, и вопрос об этом предупреждает.</td></tr>" +
+			"</table>" +
+			"<p>Сводка может ошибаться: модель путает, кто что предложил и что решили в конце. Поэтому у пунктов стоит время — важное проверяйте по разговору. Кто говорит, программа не знает: исполнитель у задачи стоит, только когда имя прозвучало вслух.</p>" +
+			"<p>Сводку пишет модель Gemma 4 E4B на вашей видеокарте, нужны 4 ГБ её памяти. Без такой карты встречи всё равно открываются, ищутся и удаляются, только сводок нет. Если субтитры переводит ваш сервер, сводку пишет он: видеокарта не нужна, но текст разговора уходит на него. Субтитры важнее: пока им нужна видеокарта, сводка ждёт, а начатая уступает место и потом пишется с начала.</p>" +
+			"<p>Готовая сводка — текстовый файл в папке transcripts рядом с расшифровкой, со словом summary в имени.</p>" +
 			"<p class=\"wh\" id=\"s-stats\">Вкладка «Статистика»</p>" +
 			"<p>Сколько вы надиктовали и сколько времени это сэкономило. Программа хранит только числа по дням: диктовки, слова, секунды речи, языки, программы, модели и время субтитров; текста диктовок здесь нет. Статистика ведётся всегда, даже когда история выключена. Слова, надиктованные в программы из списка «Не записывать из программ» на вкладке «История», считаются, но попадают в «Другие», а не под именем программы.</p>" +
 			"<table class=\"hopt\">" +
@@ -1549,7 +1565,7 @@ var settingsStrings = map[string]map[string]string{
 			"<tr><td>holdtotype-history.json</td><td>История диктовок, если вы её включили. Обычный текст: при желании файл можно просто удалить.</td></tr>" +
 			"<tr><td>holdtotype-stats.json</td><td>Статистика: числа по дням, без текста; удалите файл, чтобы начать заново.</td></tr>" +
 			"<tr><td>models</td><td>Папка со скачанными моделями — самая тяжёлая часть, несколько гигабайт: модели распознавания, модели-редакторы, модель перевода субтитров, а в папке models/fast — языковые пакеты «Быстрого» переводчика. Её тоже можно перенести на другой компьютер, чтобы не качать заново.</td></tr>" +
-			"<tr><td>transcripts</td><td>Расшифровки субтитров, по текстовому файлу на запуск, и переводы к ним, когда перевод включён. Это ваши документы: программа удаления стирает их, только если вы попросите удалить и настройки с данными.</td></tr>" +
+			"<tr><td>transcripts</td><td>Расшифровки субтитров, по текстовому файлу на запуск, переводы к ним, когда перевод включён, и сводки встреч, со словом summary в имени. Это ваши документы: программа удаления стирает их, только если вы попросите удалить и настройки с данными.</td></tr>" +
 			"<tr><td>whisper-server, sherpa-server, llama-server, fast-translator</td><td>Маленькие программы, которые запускают модели: whisper-server и sherpa-server с sherpa-online-server — распознавание, llama-server — модель-редактор, llama-server-gpu — модель перевода на видеокарте, fast-translator — «Быстрый» переводчик. Без них модель — просто файл, читать его нечем.</td></tr>" +
 			"</table>" +
 			"<p class=\"wh\" id=\"s-privacy\">Что уходит в интернет, а что нет</p>" +
@@ -2631,6 +2647,22 @@ var settingsStrings = map[string]map[string]string{
 			"<tr><td>Save the transcript</td><td>Every run writes a text file into the transcripts folder next to the program: a first line with the date, the language and the model, then each finished line with the time it began. Nothing is written until the first line is finished. When translation is on, the transcript's name carries original and the code of the speech language, and a second file appears beside it with translation and the code of the target language, for example 2026-11-12_10-18-29_original_EN.txt and 2026-11-12_10-18-29_translation_RU.txt. The “Transcripts folder” row shows where they are, and the “Open the folder” button opens that folder.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">The people you talk to should know they are being transcribed.</div>" +
+			"<p class=\"wh\" id=\"s-meet\">The “Meetings” tab</p>" +
+			"<p>A meeting is a conversation that subtitles saved to a file: a call, a lecture or a video longer than a minute. The tab shows them all, the newest first, and the search at the head of the list looks not only in the summaries but in the conversations themselves. Press a card and the meeting opens; the arrow to the left of its name, Esc or a press on “Meetings” in the menu takes you back to the list.</p>" +
+			"<p>Any meeting can get a summary: what was discussed, what was decided and what has to be done. Its settings stand under the list, in the “Summary” block.</p>" +
+			"<table class=\"hopt\">" +
+			"<tr><td>Write a summary</td><td>The button on the card of a meeting and inside it. If the model is not there yet, the app asks whether to download it and writes the summary when the model is ready. Several meetings stand in a queue, and the cross beside the progress stops the work.</td></tr>" +
+			"<tr><td>Write the summary right after a meeting</td><td>When you stop subtitles, the summary is written by itself if the conversation lasted longer than five minutes. Off until you turn it on.</td></tr>" +
+			"<tr><td>Summary language</td><td>The language to write in, whatever language was spoken. Summaries that are already there do not change.</td></tr>" +
+			"<tr><td>In short · Decided · To do · Open questions · What was talked about</td><td>The sections of a summary; empty ones are left out. To the left of an item is the time it was talked about: press the item and the conversation opens at that place.</td></tr>" +
+			"<tr><td>Conversation</td><td>The whole text of the meeting with the times. If the subtitles were translated, a switch shows the translation or the original. The arrow beside it is “Open the transcript file”.</td></tr>" +
+			"<tr><td>Copy</td><td>Puts the summary on the clipboard as text, to paste into a letter or a chat.</td></tr>" +
+			"<tr><td>Write it again</td><td>Writes the summary once more and replaces the old one.</td></tr>" +
+			"<tr><td>Delete the meeting</td><td>Moves the transcript, the translation and the summary to the Windows Recycle Bin. A USB stick or a network drive has no Recycle Bin: files there are deleted for good, and the question says so.</td></tr>" +
+			"</table>" +
+			"<p>A summary can be wrong: the model mixes up who suggested what and what was decided in the end. That is why items carry a time — check what matters against the conversation. The app does not know who is speaking: a task has an owner only when a name was said aloud.</p>" +
+			"<p>The summary is written by the Gemma 4 E4B model on your graphics card and needs 4 GB of its memory. Without such a card meetings still open, can be searched and deleted, only without summaries. If your server translates the subtitles, it writes the summary too: no graphics card is needed, but the text of the conversation goes to it. Subtitles come first: while they need the graphics card the summary waits, and one that has started gives way and is later written from the beginning.</p>" +
+			"<p>A finished summary is a text file in the transcripts folder next to the transcript, with the word summary in its name.</p>" +
 			"<p class=\"wh\" id=\"s-stats\">The “Statistics” tab</p>" +
 			"<p>How much you have dictated and how much time it saved. The program keeps only numbers per day: dictations, words, seconds of speech, languages, programs, models and subtitle time; the text of your dictations is not here. Statistics are always kept, even with the history switched off. Words dictated into programs on the “Never record from these programs” list of the “History” tab are counted, but they go to “Other” rather than under the program's name.</p>" +
 			"<table class=\"hopt\">" +
@@ -2655,7 +2687,7 @@ var settingsStrings = map[string]map[string]string{
 			"<tr><td>holdtotype-history.json</td><td>The dictation history, if you turned it on. Plain text: you can simply delete the file if you want.</td></tr>" +
 			"<tr><td>holdtotype-stats.json</td><td>Statistics: numbers per day, no text; delete the file to start over.</td></tr>" +
 			"<tr><td>models</td><td>The folder with the downloaded models, the heaviest part at several gigabytes: recognition models, editor models, the subtitle translation model, and in models/fast the language packs of the “Fast” translator. It too can be moved to another computer so you do not have to download everything again.</td></tr>" +
-			"<tr><td>transcripts</td><td>The subtitle transcripts, one text file per run, and their translations when translation is on. They are your documents: the uninstaller removes them only when you also ask it to delete settings and data.</td></tr>" +
+			"<tr><td>transcripts</td><td>The subtitle transcripts, one text file per run, their translations when translation is on, and the summaries of meetings, with the word summary in the name. They are your documents: the uninstaller removes them only when you also ask it to delete settings and data.</td></tr>" +
 			"<tr><td>whisper-server, sherpa-server, llama-server, fast-translator</td><td>The small programs that run the models: whisper-server and sherpa-server with sherpa-online-server for recognition, llama-server for the editor model, llama-server-gpu for the translation model on the graphics card, fast-translator for the “Fast” translator. Without them a model is just a file with nothing to read it.</td></tr>" +
 			"</table>" +
 			"<p class=\"wh\" id=\"s-privacy\">What goes online and what does not</p>" +

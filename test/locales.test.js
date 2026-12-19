@@ -101,6 +101,7 @@ function helpShape(locale) {
 }
 const enHelp = helpShape("en");
 check("the English help has the subtitles section after post-processing", enHelp.sections.indexOf("s-subs") === enHelp.sections.indexOf("s-post") + 1, true);
+check("the section of meetings follows it", enHelp.sections.indexOf("s-meet") === enHelp.sections.indexOf("s-subs") + 1, true);
 for (const locale of Object.keys(SETTINGS_DEBT)) {
   check(`${locale} help has the same shape as the English one`, helpShape(locale), enHelp);
 }
