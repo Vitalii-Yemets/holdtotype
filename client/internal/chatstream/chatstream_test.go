@@ -122,3 +122,25 @@ func TestTheReasonTheAnswerEnded(t *testing.T) {
 		}
 	}
 }
+
+func TestProgressAndTokenCounts(t *testing.T) {
+	body := "data: {\"choices\":[],\"prompt_progress\":{\"total\":900,\"cache\":0,\"processed\":512,\"time_ms\":10}}\n\n" +
+		"data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\n" +
+		"data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n" +
+		"data: {\"choices\":[],\"usage\":{\"prompt_tokens\":900,\"completion_tokens\":7}}\n\n" +
+		"data: [DONE]\n\n"
+	var got []Info
+	out, end, err := ReadInfo(strings.NewReader(body), nil, func(i Info) { got = append(got, i) })
+	if err != nil || out != "ok" || end != "stop" {
+		t.Fatalf("%q %q %v", out, end, err)
+	}
+	want := []Info{{Reading: true, Total: 900, Done: 512}, {Prompt: 900, Answer: 7}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("infos %+v", got)
+	}
+	got = nil
+	out, _, err = ReadInfo(strings.NewReader("{\"choices\":[{\"message\":{\"content\":\"whole\"}}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":1}}"), nil, func(i Info) { got = append(got, i) })
+	if err != nil || out != "whole" || !reflect.DeepEqual(got, []Info{{Prompt: 5, Answer: 1}}) {
+		t.Fatalf("%q %v %+v", out, err, got)
+	}
+}

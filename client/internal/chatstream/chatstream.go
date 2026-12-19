@@ -9,6 +9,14 @@ import (
 	"strings"
 )
 
+type Info struct {
+	Reading bool
+	Total   int
+	Done    int
+	Prompt  int
+	Answer  int
+}
+
 type chunk struct {
 	Choices []struct {
 		Delta struct {
@@ -23,6 +31,26 @@ type chunk struct {
 	Error   *struct {
 		Message string `json:"message"`
 	} `json:"error"`
+	Progress *struct {
+		Total     int `json:"total"`
+		Processed int `json:"processed"`
+	} `json:"prompt_progress"`
+	Usage *struct {
+		Prompt int `json:"prompt_tokens"`
+		Answer int `json:"completion_tokens"`
+	} `json:"usage"`
+}
+
+func (c chunk) report(onInfo func(Info)) {
+	if onInfo == nil {
+		return
+	}
+	if c.Progress != nil {
+		onInfo(Info{Reading: true, Total: c.Progress.Total, Done: c.Progress.Processed})
+	}
+	if c.Usage != nil {
+		onInfo(Info{Prompt: c.Usage.Prompt, Answer: c.Usage.Answer})
+	}
 }
 
 func (c chunk) text() string {
@@ -53,7 +81,7 @@ func (c chunk) failure() error {
 	return errors.New(msg)
 }
 
-func whole(raw string, onText func(string)) (string, string, error) {
+func whole(raw string, onText func(string), onInfo func(Info)) (string, string, error) {
 	var c chunk
 	if err := json.Unmarshal([]byte(raw), &c); err != nil {
 		return "", "", fmt.Errorf("unexpected answer: %.200s", strings.TrimSpace(raw))
@@ -64,6 +92,7 @@ func whole(raw string, onText func(string)) (string, string, error) {
 	if len(c.Choices) == 0 && c.Content == "" {
 		return "", "", fmt.Errorf("empty answer: %.200s", strings.TrimSpace(raw))
 	}
+	c.report(onInfo)
 	text := c.text()
 	if text != "" && onText != nil {
 		onText(text)
@@ -77,6 +106,10 @@ func Read(r io.Reader, onText func(string)) (string, error) {
 }
 
 func ReadEnd(r io.Reader, onText func(string)) (string, string, error) {
+	return ReadInfo(r, onText, nil)
+}
+
+func ReadInfo(r io.Reader, onText func(string), onInfo func(Info)) (string, string, error) {
 	br := bufio.NewReader(r)
 	var b strings.Builder
 	first := true
@@ -90,7 +123,7 @@ func ReadEnd(r io.Reader, onText func(string)) (string, string, error) {
 				if rerr != nil {
 					return "", "", rerr
 				}
-				return whole(line+string(rest), onText)
+				return whole(line+string(rest), onText, onInfo)
 			}
 		}
 		if t := strings.TrimSpace(line); strings.HasPrefix(t, "data:") {
@@ -103,6 +136,7 @@ func ReadEnd(r io.Reader, onText func(string)) (string, string, error) {
 				if ferr := c.failure(); ferr != nil {
 					return b.String(), end, ferr
 				}
+				c.report(onInfo)
 				if f := c.finish(); f != "" {
 					end = f
 				}
