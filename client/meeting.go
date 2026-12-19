@@ -763,6 +763,10 @@ func runMeetCheck(args []string) {
 			cfg.MeetingLanguage = args[2]
 		}
 		app.meetCheckMake(args[1], nil)
+	case what == "two" && len(args) >= 3:
+		app.meetCheckTwo(args[1], args[2])
+	case what == "stop" && len(args) >= 2:
+		app.meetCheckStop(args[1])
 	case what == "race" && len(args) >= 3:
 		if !strings.HasSuffix(strings.ToLower(args[2]), ".wav") {
 			log.Printf("meetcheck: race needs a .wav file, the sound of the computer is never used")
@@ -797,7 +801,7 @@ func runMeetCheck(args []string) {
 		cfg.MeetingAuto = true
 		app.meetCheckAfter(sound)
 	default:
-		log.Printf("meetcheck: needs list, make <id> [language], race <id> <file.wav> or after <file.wav>")
+		log.Printf("meetcheck: needs list, make <id> [language], two <id> <id>, stop <id>, race <id> <file.wav> or after <file.wav>")
 	}
 }
 
@@ -891,16 +895,66 @@ func (a *App) meetCheckMake(id string, sound *wavSound) {
 	a.meetCheckWait(id, started, sound)
 }
 
+func (a *App) meetCheckReads(id string) bool {
+	for a.meet.q.Busy(id) {
+		for _, j := range a.meet.q.Work() {
+			if j.ID == id && j.Stage == meeting.StageRead {
+				return true
+			}
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	return false
+}
+
+func (a *App) meetCheckTwo(first, second string) {
+	started := time.Now()
+	if code := a.meetAdd(first, false); code != "" {
+		log.Printf("meetcheck: %s cannot be summed up: %s", first, code)
+		return
+	}
+	if !a.meetCheckReads(first) {
+		log.Printf("meetcheck: %s ended before the second could be added", first)
+	}
+	if code := a.meetAdd(second, false); code != "" {
+		log.Printf("meetcheck: %s cannot be summed up: %s", second, code)
+	}
+	a.meetCheckWait(first, started, nil)
+	a.meetCheckWait(second, started, nil)
+}
+
+func (a *App) meetCheckStop(id string) {
+	if code := a.meetAdd(id, false); code != "" {
+		log.Printf("meetcheck: %s cannot be summed up: %s", id, code)
+		return
+	}
+	if !a.meetCheckReads(id) {
+		log.Printf("meetcheck: %s ended before it could be stopped", id)
+		return
+	}
+	time.Sleep(3 * time.Second)
+	stopped := time.Now()
+	a.meetStop(id)
+	for a.meet.q.Busy(id) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	a.meet.drive.Lock()
+	a.meet.drive.Unlock()
+	m, err := a.meetStore().Load(id)
+	log.Printf("meetcheck: stopped, over after %.1f s, read error %v, summary %v, failure %q, an engine is alive: %v",
+		time.Since(stopped).Seconds(), err, err == nil && m.Summary != nil, a.meet.q.Errors()[id], a.meetEngineAlive())
+}
+
 func (a *App) meetCheckWait(id string, started time.Time, sound *wavSound) {
-	seen := ""
+	seen := map[string]string{}
 	reading := time.Time{}
 	var race chan struct{}
 	for a.meet.q.Busy(id) {
 		for _, j := range a.meet.q.Work() {
 			now := fmt.Sprintf("%s %d/%d", j.Stage, j.Part, j.Parts)
-			if now != seen {
-				seen = now
-				log.Printf("meetcheck: %.1f s: %s", time.Since(started).Seconds(), now)
+			if now != seen[j.ID] {
+				seen[j.ID] = now
+				log.Printf("meetcheck: %.1f s: %s %s", time.Since(started).Seconds(), j.ID, now)
 			}
 			if j.Stage == meeting.StageRead && reading.IsZero() {
 				reading = time.Now()
