@@ -31,12 +31,18 @@ jobs:
         with:
           node-version: "20"
       - name: Build settings page
-        run: node test/build-page.js
+        run: |
+          node test/build-page.js
+          node test/build-page.js ru
       - name: Install jsdom
         run: npm install --no-save jsdom
         working-directory: test
       - name: Run UI checks
         run: node ui.test.js
+        working-directory: test
+
+      - name: Run meetings checks
+        run: node meetings.test.js
         working-directory: test
 
       - name: Run installer checks

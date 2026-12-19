@@ -38,6 +38,8 @@ const cfg = {
   subtitles_translate: "de",
   subtitles_translator: "fast",
   subtitles_translation_only: false,
+  meeting_auto: false,
+  meeting_language: "",
   beep: true,
   sound_theme: "speech",
   auto_enter: false,

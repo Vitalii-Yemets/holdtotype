@@ -579,10 +579,10 @@ function check(name, actual, expected) {
   check("and it is marked as a warning", d.getElementById("st_saved").className, "stsaved warn");
   w.setHotkey("ctrl+win", "");
 
-  check("fourteen sections in the sidebar", d.querySelectorAll(".nav").length, 14);
+  check("fifteen sections in the sidebar", d.querySelectorAll(".nav").length, 15);
   check("in three groups", d.querySelectorAll(".ngrp").length, 3);
   check("in the agreed order", [...d.querySelectorAll(".nav")].map(b=>b.dataset.p),
-    ["state", "system", "library", "mic", "history", "dictation", "models", "text", "post", "subs", "stats", "help", "about", "contacts"]);
+    ["state", "system", "library", "mic", "history", "dictation", "models", "text", "post", "subs", "meetings", "stats", "help", "about", "contacts"]);
   check("statistics open the info group", d.querySelector('.nav[data-p="stats"]').previousElementSibling.textContent, "S_GRP_INFO");
   check("the models tab carries its own name", d.querySelector('.nav[data-p="library"] .nlabel').textContent, "S_NAV_LIBRARY");
   check("no mode switch in the header", !!d.querySelector(".lvlsw"), false);

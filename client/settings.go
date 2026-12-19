@@ -1448,6 +1448,18 @@ func settingsHTML(cfg *Config, tab string) string {
 		"subsmisspack": "S_SUBS_TR_MISS_PACK", "subsmisspackget": "S_SUBS_TR_MISS_PACK_GET",
 		"subsmisspacks": "S_SUBS_TR_MISS_PACKS", "subsmisspacksget": "S_SUBS_TR_MISS_PACKS_GET",
 		"subsmisslang": "S_SUBS_TR_MISS_LANG", "subsmissfast": "S_SUBS_TR_MISS_FAST", "depbergamot": "S_DEP_BERGAMOT",
+		"meetsum": "S_MEET_SUM", "meetempty": "S_MEET_EMPTY", "meetwho": "S_MEET_WHO", "meetwhoonly": "S_MEET_WHO_ONLY", "meetwhoserver": "S_MEET_WHO_SERVER",
+		"meetneed": "S_MEET_NEED", "meetgetting": "S_MEET_GETTING", "meetnocard": "S_MEET_NOCARD", "meetnosave": "S_MEET_NOSAVE", "meetsaveon": "S_MEET_SAVE_ON",
+		"meetmake": "S_MEET_MAKE", "meetretry": "S_MEET_RETRY", "meetredo": "S_MEET_REDO", "meetcopy": "S_CONTACT_COPY", "meetdel": "S_MEET_DEL",
+		"meetback": "S_MEET_BACK", "meetstop": "S_MEET_STOP", "meetfile": "S_MEET_FILE", "meetplace": "S_MEET_PLACE",
+		"meetstqueue": "S_MEET_ST_QUEUE", "meetstsubs": "S_MEET_ST_SUBS", "meetstmodel": "S_MEET_ST_MODEL", "meetstload": "S_MEET_ST_LOAD",
+		"meetstread": "S_MEET_ST_READ", "meetstwrite": "S_MEET_ST_WRITE", "meetstreadn": "S_MEET_ST_READ_N", "meetstwriten": "S_MEET_ST_WRITE_N",
+		"meetbrief": "S_MEET_BRIEF", "meetdecided": "S_MEET_DECIDED", "meettodo": "S_MEET_TODO", "meetopen": "S_MEET_OPEN", "meettopics": "S_MEET_TOPICS",
+		"meetndecided": "S_MEET_N_DECIDED", "meetntodo": "S_MEET_N_TODO", "meetnopen": "S_MEET_N_OPEN",
+		"meettalk": "S_MEET_TALK", "meettr": "S_MEET_TR", "meetorig": "S_MEET_ORIG", "meetnone": "S_MEET_NONE",
+		"meetdelask": "S_MEET_DEL_ASK", "meetdelgone": "S_MEET_DEL_GONE", "meetdeltitle": "S_MEET_DEL_TITLE", "meetbusy": "S_MEET_BUSY",
+		"meeterr": "S_MEET_ERR", "meetwempty": "S_MEET_W_EMPTY", "meetwfile": "S_MEET_W_FILE", "meetwwindow": "S_MEET_W_WINDOW",
+		"meetwnoserver": "S_MEET_W_NOSERVER", "meetwserver": "S_MEET_W_SERVER",
 		"updatedto": "S_UPDATED_TO",
 		"statstoday": "S_STATS_TODAY", "statsatwpm": "S_STATS_AT_WPM", "statsper": "S_STATS_PER",
 		"statstodayn": "S_STATS_TODAY_N", "statswpm": "S_STATS_WPM", "statswhy": "S_STATS_WHY", "statswhynone": "S_STATS_WHY_NONE",
@@ -2204,6 +2216,79 @@ input.srcpick:disabled,input.srvpick:disabled{opacity:.4;cursor:default}
 #stt_srv_card .srccard.idle>*,#stt_srv_card .srccard.idle>.acts,#stt_srv_card .srccard.idle>.srchead,
 #post_model_card .srccard.idle>*,#post_model_card .srccard.idle>.acts,#post_model_card .srccard.idle>.srchead{opacity:1}
 #p-post .card+.card{margin-top:18px;border-top:1px solid var(--soft);padding-top:18px}
+#p-meetings{max-width:900px;--mgap:12px}
+#p-meetings.open{max-width:1180px}
+body:has(#p-meetings.open.active) .header{position:relative;z-index:4}
+body:has(#p-meetings.open.active) .snav{position:relative;z-index:5}
+#p-meetings .stbdg{font-size:10.5px;margin:0}
+#p-meetings .card{margin:0}
+#meet_notice:not(:empty){margin:0 0 14px}
+#meet_notice .mpct{min-width:0}
+#meet_notice .iconbtn,.mtwork .iconbtn,.mthead .iconbtn,.mttalk .iconbtn{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.mttop{display:flex;align-items:center;gap:8px 16px;margin:0 0 12px;flex-wrap:wrap}
+.mttop>div:first-child{flex:1 1 304px;min-width:0}
+.mttop .hint{font-size:11.5px;color:var(--dim);line-height:1.5}
+.mttop .blklbl{margin:0 0 2px}
+#meet_findbox{margin:0;max-width:260px;flex:1 1 200px}
+#meet_findbox input{flex:1;min-width:0;width:auto}
+#p-meetings #meet_set{margin-top:24px;border-top:1px solid var(--soft);padding-top:18px}
+#meet_who{margin:9px 0 0;font-size:11.5px;color:var(--dim);line-height:1.5}
+.mtcards{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--mgap)}
+.mtcards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mtcards>.histempty{grid-column:1/-1}
+.stcard.mtcard{gap:0;padding:13px 15px;cursor:pointer}
+.stcard.mtcard:hover{border-color:var(--dim)}
+.mtcard:focus,.mtrow:focus{outline:none}
+.mtcard:focus-visible,.mtrow:focus-visible{outline:1px solid var(--green);outline-offset:-1px}
+.mtname{font-size:13px;line-height:1.45;font-weight:var(--wb);color:var(--green);overflow-wrap:break-word}
+.mtmeta{font-size:11.5px;line-height:1.5;color:var(--dim);margin-top:2px}
+.mtbrief{font-size:12.5px;line-height:1.5;color:var(--green);margin:9px 0 0}
+.mtfirst{font-size:12px;line-height:1.5;color:var(--dim);margin:9px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mtfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+.mterr{color:var(--bad);font-size:11.5px;line-height:1.5}
+.mtcard .mterr{margin-top:9px}
+.mtwork{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+.mtwork .mpct{min-width:0}
+.mthead{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:var(--bg);margin:-14px 0 0;padding:14px 0 12px}
+.mthead .mtt{flex:1 1 0;min-width:0}
+.mthead .sthbig{line-height:1.4}
+.mthead .sthsub{margin-top:1px}
+.mthead>.iconbtn{align-self:center;margin-left:-5px}
+.mtback{width:28px;height:28px}
+.mtbar{flex:1 1 100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mtbar i{flex:1}
+#p-meetings .mtchip{justify-content:center}
+#p-meetings button.mtchip:focus{outline:none}
+#p-meetings button.mtchip:focus-visible{outline:1px solid var(--green);outline-offset:1px}
+.mtrow{display:grid;grid-template-columns:37px minmax(0,1fr);gap:0 10px;padding:5px 12px 5px 14px;cursor:pointer}
+.mtrow.still{cursor:default}
+.mtrow:not(.still):not(.on):hover{background:color-mix(in srgb,var(--green) 6%,transparent)}
+.mtrow:not(.still):hover .mttime{color:var(--green)}
+.mtrow.on{background:color-mix(in srgb,var(--hi) 13%,transparent);box-shadow:inset 2px 0 0 var(--hi)}
+.mtrow.on .mttime{color:var(--green)}
+.mttime{font-size:11.5px;line-height:18.75px;color:var(--dim);font-variant-numeric:tabular-nums}
+.mttext{font-size:12.5px;line-height:1.5;color:var(--green);overflow-wrap:break-word;user-select:text;min-width:0}
+.mttext b{display:block;font-weight:var(--wb)}
+.mtwho{color:var(--dim)}
+.mtsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,38%);gap:var(--mgap);align-items:start}
+.mtsplit.bare{grid-template-columns:260px minmax(0,1fr)}
+.mtsecs{display:flex;flex-direction:column;gap:var(--mgap);min-width:0}
+.stcard.mtsec{padding:11px 0 8px;gap:0}
+.mtsec>.blklbl{margin:0 0 4px;padding:0 14px}
+.mtsec>.mtbrief{margin:0;padding:2px 14px 3px;user-select:text}
+.stcard.mtnone{padding:14px;gap:8px;align-items:flex-start}
+.mtnone .blklbl{margin:0}
+.mtend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.stcard.mttalk{position:sticky;top:var(--hh,60px);height:calc(var(--ch,500px) - var(--hh,60px) - var(--nh,0px) - 14px);padding:0;gap:0;overflow:hidden}
+.mttalk>.sthead{flex:none;padding:9px 9px 9px 14px;border-bottom:1px solid var(--soft);gap:5px}
+.mttalk>.sthead .blklbl{flex:1;margin:0;min-width:0}
+.mtscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:6px 0 10px}
+.mttalk .mtrow,.mtflow .mtrow{padding-top:3px;padding-bottom:3px}
+.mttopic{font-size:11.5px;line-height:1.5;font-weight:var(--wb);color:var(--green);padding:12px 12px 4px 61px}
+.mttopic:first-child{padding-top:4px}
+.stcard.mtflow{padding:6px 0 10px;gap:0}
+.mtbar .blklbl{margin:0}
+.mtend .mterr{flex:1 1 100%}
 #p-subs .card+.card{margin-top:18px;border-top:1px solid var(--soft);padding-top:18px}
 #subs_who_card .srccard.idle>*,#subs_who_card .srccard.idle>.acts,#subs_who_card .srccard.idle>.srchead{opacity:1}
 #subs_who_card .trcard{min-height:172px;display:flex;flex-direction:column}
@@ -2562,6 +2647,7 @@ button.iconbtn.danger:hover{color:var(--bad);filter:var(--badfilter)}
  <button class="nav" role="tab" aria-selected="false" data-p="text"><span class="nlabel">{{S_NAV_TEXT}}</span></button>
  <button class="nav" role="tab" aria-selected="false" data-p="post"><span class="nlabel">{{S_NAV_POST}}</span></button>
  <button class="nav" role="tab" aria-selected="false" data-p="subs"><span class="nlabel">{{S_NAV_SUBS}}</span></button>
+ <button class="nav" role="tab" aria-selected="false" data-p="meetings"><span class="nlabel">{{S_NAV_MEET}}</span></button>
  <span class="ngrp">{{S_GRP_INFO}}</span>
  <button class="nav" role="tab" aria-selected="false" data-p="stats"><span class="nlabel">{{S_NAV_STATS}}</span></button>
  <button class="nav" role="tab" aria-selected="false" data-p="help"><span class="nlabel">{{S_NAV_HELP}}</span></button>
@@ -3022,6 +3108,28 @@ button.iconbtn.danger:hover{color:var(--bad);filter:var(--badfilter)}
   <div class="row"><label>{{S_SUBS_FOLDER}}<span class="sub"><span class="code">transcripts\</span></span></label>
    <button type="button" class="mini" id="subs_folder">{{S_OPEN_FOLDER}}</button></div>
  </div>
+</div>
+
+<div class="page" role="tabpanel" aria-hidden="true" id="p-meetings">
+ <div class="stalerts" id="meet_notice"></div>
+ <div id="meet_home">
+  <div class="mttop"><div><label class="blklbl">{{S_NAV_MEET}}</label><div class="hint">{{S_MEET_HINT}}</div></div>
+   <label class="srchbox histfind" id="meet_findbox" style="display:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg><input type="text" id="meet_find" placeholder="{{S_MEET_FIND}}" autocomplete="off"><button type="button" class="clearx" id="meet_find_clear" tabindex="-1" style="display:none">✕</button></label></div>
+  <div class="mtcards" id="meet_list"></div>
+  <div class="card" id="meet_set">
+   <label class="blklbl">{{S_MEET_SUM}}</label>
+   <div class="row"><label>{{S_MEET_AUTO}}<span class="sub">{{S_MEET_AUTO_SUB}}</span></label><input type="checkbox" id="meeting_auto"></div>
+   <div class="row noline"><label>{{S_MEET_LANG}}</label>
+    <select id="meeting_language">
+     <option value="de">Deutsch</option><option value="en">English</option>
+     <option value="es">Español</option><option value="fr">Français</option>
+     <option value="it">Italiano</option><option value="pl">Polski</option>
+     <option value="uk">Українська</option><option value="ru">Русский</option>
+    </select></div>
+   <div id="meet_who" style="display:none"></div>
+  </div>
+ </div>
+ <div id="meet_open" style="display:none"></div>
 </div>
 
 <div class="page" role="tabpanel" aria-hidden="true" id="p-system">
@@ -5403,6 +5511,7 @@ async function refreshState(){
   subsTr = s.subs_tr || null;
   if(s.punct) punctNow = s.punct;
   renderSubsTr();
+  meetTab.update(s.meet);
 
   const hero = document.getElementById("state_hero");
   const off = s.enabled === false;
@@ -7503,7 +7612,9 @@ async function doSave(){
     stats_to: statsSel.to,
     subtitles_translate: subsTo(),
     subtitles_translator: subsWho,
-    subtitles_model: subsModelPick};
+    subtitles_model: subsModelPick,
+    meeting_auto: !!(subsEl("meeting_auto")||{}).checked,
+    meeting_language: meetLang};
   OVS.posDirty = false;
   OVS.customDirty = false;
   subsBoxReset = false;
@@ -7531,8 +7642,551 @@ function equalizeEq(){
   const w = Math.max(0, ...btns.map(b=>b.getBoundingClientRect().width));
   if(w > 0) btns.forEach(b=>{ b.style.minWidth = Math.ceil(w) + "px"; });
 }
+let meetLang = CFG.meeting_language || "";
+const meetTab = (()=>{
+  const MODEL = "gemma-4-e4b", WAIT = 250;
+  const SECTIONS = [["decided", L.meetdecided], ["todo", L.meettodo], ["open", L.meetopen], ["topics", L.meettopics]];
+  const COUNTS = [["decided", L.meetndecided], ["todo", L.meetntodo], ["open", L.meetnopen]];
+  const STAGES = {queue: L.meetstqueue, subs: L.meetstsubs, model: L.meetstmodel, load: L.meetstload, read: L.meetstread, write: L.meetstwrite};
+  const PARTS = {read: L.meetstreadn, write: L.meetstwriten};
+  const WHY = {empty: L.meetwempty, file: L.meetwfile, window: L.meetwwindow, noserver: L.meetwnoserver};
+  const QUIET = ["model", "card", "gone", "busy", "stopped"];
+  const st = {meet: {rev: 0, work: [], errs: {}, server: false, bin: true}, asked: -1, rows: [], total: 0, loaded: false, data: "",
+    openId: "", doc: null, mark: null, tab: "sum", ver: "", sent: {}, ended: {}, listTop: 0, sumTop: 0, top: 0, talkTop: 0, shape: "", notice: "", mode: ""};
+  let page, notice, home, list, findBox, openBox, find = ()=>"", findTimer = 0, listSeq = 0, docSeq = 0;
+  const byId = id=>document.getElementById(id);
+  const content = ()=>document.querySelector(".content");
+  const pad = n=>String(n).padStart(2, "0");
+  const clock = s=>pad(Math.floor(s / 3600) % 24) + ":" + pad(Math.floor(s / 60) % 60);
+
+  function row(){ return trmRows().find(r=>r.id === MODEL) || null; }
+  function can(){ const r = row(); return st.meet.server || !r || !!r.fits; }
+  function ready(){ const r = row(); return st.meet.server || (!!r && r.state === "ready"); }
+  function getting(){ const r = row(); return !!r && (r.state === "downloading" || r.state === "checking"); }
+  function when(at){
+    const d = new Date(at), opts = {day: "numeric", month: "long"};
+    if(d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+    let day = "";
+    try{ day = new Intl.DateTimeFormat(statsUI(), opts).format(d); }catch(e){ day = d.toDateString(); }
+    return day + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  const titleOf = c=>(c.sum && c.sum.title) || c.title || "";
+  const nameOf = c=>titleOf(c) || when(c.at);
+  const metaOf = c=>(titleOf(c) ? when(c.at) + " · " : "") + statsHM(c.minutes);
+  function workOf(id){
+    if(st.ended[id]) return null;
+    return st.meet.work.find(j=>j.id === id) || st.sent[id] || null;
+  }
+  function stageText(j){
+    if(j.parts > 1 && PARTS[j.stage]) return fmtText(PARTS[j.stage], j.part, j.parts);
+    return STAGES[j.stage] || STAGES.queue;
+  }
+  function errorText(id){
+    const code = String(st.meet.errs[id] || "");
+    if(!code || workOf(id) || QUIET.includes(code)) return "";
+    if(code.startsWith("server:")) return fmtText(L.meeterr, fmtText(L.meetwserver, code.slice(7)));
+    return fmtText(L.meeterr, WHY[code] || trmWhy(code));
+  }
+
+  function make(cls, text, tag){
+    const e = document.createElement(tag || "div");
+    if(cls) e.className = cls;
+    if(text) e.textContent = text;
+    return e;
+  }
+  function button(name, cls, text, act, off){
+    const b = make(cls, text, "button");
+    b.type = "button";
+    b.dataset.a = name;
+    b.dataset.k = "b:" + name;
+    b.disabled = !!off;
+    b.onclick = e=>{ e.stopPropagation(); act(); };
+    return b;
+  }
+  function icon(name, cls, mark, hint, act){
+    const b = button(name, "iconbtn" + (cls ? " " + cls : ""), "", act);
+    b.innerHTML = mark;
+    b.title = hint;
+    b.setAttribute("aria-label", hint);
+    return b;
+  }
+  function pressable(e, act){
+    e.tabIndex = 0;
+    e.setAttribute("role", "button");
+    e.onclick = ()=>{
+      const s = window.getSelection();
+      if(s && !s.isCollapsed && s.getRangeAt(0).intersectsNode(e)) return;
+      act();
+    };
+    e.onkeydown = k=>{
+      if(k.target !== e || (k.key !== "Enter" && k.key !== " ")) return;
+      k.preventDefault();
+      act();
+    };
+  }
+
+  function mode(){
+    const w = Math.min(content().clientWidth, st.doc ? 1180 : 900) - 32;
+    if(st.doc) return w >= 760 ? "split" : "flow";
+    return w >= 700 ? "two" : "one";
+  }
+  function layout(){
+    if(curTab !== "meetings") return;
+    if(mode() !== st.mode){ paint(); return; }
+    const head = openBox.querySelector(".mthead");
+    page.style.setProperty("--ch", Math.ceil(content().clientHeight) + "px");
+    page.style.setProperty("--hh", Math.ceil(head ? head.offsetHeight : 0) + "px");
+    page.style.setProperty("--nh", Math.ceil(notice.childElementCount ? notice.offsetHeight + 14 : 0) + "px");
+  }
+
+  function paintNotice(){
+    const r = row(), no = !can(), ok = ready(), saving = byId("subtitles_save").checked;
+    ["meeting_auto", "meeting_language"].forEach(id=>{
+      byId(id).disabled = no;
+      byId(id).closest(".row").classList.toggle("dimmed", no);
+    });
+    let who = "";
+    if(st.meet.server) who = L.meetwhoserver;
+    else if(ok) who = fmtText(subsOn() && subsWho === "quality" && subsModel().id === MODEL ? L.meetwho : L.meetwhoonly, r.name);
+    byId("meet_who").textContent = who;
+    byId("meet_who").style.display = who ? "" : "none";
+    const kind = ok || !r ? "" : no ? "card" : getting() ? "get" : "need";
+    const sig = JSON.stringify([saving, kind, r && r.err, r && r.name, r && r.size]);
+    if(sig !== st.notice){
+      st.notice = sig;
+      notice.textContent = "";
+      const add = (text, btn)=>{
+        const a = make("stalert");
+        a.append(make("led warn", "", "i"), make("statext", text, "span"));
+        if(btn) a.appendChild(btn);
+        notice.appendChild(a);
+        return a;
+      };
+      if(!saving) add(L.meetnosave, button("save", "mini", L.meetsaveon, ()=>{
+        const box = byId("subtitles_save");
+        box.checked = true;
+        box.dispatchEvent(new Event("change", {bubbles: true}));
+      }));
+      if(kind === "card") add(L.meetnocard);
+      if(kind === "get") add("", icon("cancel", "danger", "&#10005;", L.dlcancel, ()=>trModelAct("cancel:" + MODEL))).id = "meet_getting";
+      if(kind === "need") add(r.err ? fmtText(L.trmerr, r.err) : fmtText(L.meetneed, r.name, sizeLabel(r.size || 0)), button("get", "mini", L.trmdl, ()=>trModelAct("download:" + MODEL)));
+    }
+    const line = byId("meet_getting");
+    if(line) line.querySelector(".statext").textContent = fmtText(L.meetgetting, r.name, r.pct > 0 ? r.pct + "%" : "…");
+  }
+
+  async function ask(id, again){
+    if(workOf(id)) return;
+    if(!ready() && !getting()){
+      const r = row();
+      if(!r){ refreshState(); return; }
+      if(!r.fits) return;
+      if(!await askConfirm(fmtText(L.dlask, r.name, sizeLabel(r.size || 0)), L.dlstart, null, L.mtdl)) return;
+      if(!ready() && !getting()) await appTrModel("download:" + MODEL);
+      if(workOf(id)) return;
+    }
+    const others = st.meet.work.length + Object.keys(st.sent).length;
+    st.sent[id] = {id: id, stage: others ? "queue" : !ready() ? "model" : st.meet.server ? "read" : "load", part: 0, parts: 0};
+    paint();
+    const code = await appMeetingMake(id, again);
+    await refreshState();
+    delete st.sent[id];
+    paint();
+    if(code === "gone") load();
+  }
+  async function stop(id){
+    st.ended[id] = true;
+    delete st.sent[id];
+    paint();
+    await appMeetingStop(id);
+    await refreshState();
+    delete st.ended[id];
+    paint();
+  }
+  async function remove(c){
+    if(!await askConfirm(fmtText(st.meet.bin === false ? L.meetdelgone : L.meetdelask, nameOf(c)), L.del, null, L.meetdeltitle)) return;
+    const code = await appMeetingDelete(c.id);
+    if(code && code !== "gone") toast(code === "busy" ? L.meetbusy : code, "error");
+    else if(st.openId === c.id) closeDoc();
+    load();
+  }
+  async function copy(c){
+    const r = JSON.parse(await appMeetingCopy(plain(c)));
+    toast(r.text, r.ok ? "ok" : "error");
+  }
+  async function openFile(c){
+    const v = versionOf(c);
+    if(!v || !await appMeetingOpen(c.id, v.kind)) load();
+  }
+
+  async function load(){
+    const n = ++listSeq, q = find();
+    st.asked = st.meet.rev;
+    const r = JSON.parse(await appMeetings(q));
+    if(n !== listSeq) return;
+    let doc = null;
+    if(st.openId){
+      const k = ++docSeq;
+      doc = JSON.parse(await appMeeting(st.openId));
+      if(n !== listSeq || k !== docSeq) return;
+      if(!doc || !doc.id) doc = null;
+    }
+    const first = !st.loaded;
+    st.loaded = true;
+    if(r.rev !== undefined) st.asked = r.rev;
+    st.rows = r.items || [];
+    st.total = r.total || 0;
+    if(st.openId && !doc) closeDoc();
+    if(doc){
+      if(JSON.stringify(doc.sum) !== JSON.stringify(st.doc.sum)) st.mark = null;
+      st.doc = doc;
+    }
+    const data = JSON.stringify([st.rows, st.total, q, doc]);
+    if(data === st.data) return;
+    st.data = data;
+    paint();
+    const found = first && page.querySelector(".hit");
+    if(found && found.scrollIntoView) found.scrollIntoView({block: "center"});
+  }
+  async function open(id){
+    const k = ++docSeq, top = content().scrollTop;
+    const d = JSON.parse(await appMeeting(id));
+    if(k !== docSeq) return;
+    if(!d || !d.id){ load(); return; }
+    Object.assign(st, {listTop: top, openId: id, doc: d, mark: null, tab: "sum", ver: "", sumTop: 0, top: 0, talkTop: 0});
+    if(curTab !== "meetings") return;
+    paint();
+    content().scrollTop = 0;
+    const b = openBox.querySelector(".mtback");
+    if(b) b.focus({preventScroll: true});
+  }
+  function closeDoc(){
+    if(!st.openId) return;
+    docSeq++;
+    st.openId = "";
+    st.doc = null;
+    st.mark = null;
+    st.top = st.listTop;
+    paint();
+    if(curTab === "meetings") content().scrollTop = st.listTop;
+  }
+  function back(){
+    if(!st.openId) return;
+    const id = st.openId;
+    closeDoc();
+    const was = [...list.querySelectorAll("[data-id]")].find(e=>e.dataset.id === id);
+    if(was) was.focus({preventScroll: true});
+  }
+
+  function versionOf(c){
+    const all = c.versions || [];
+    return all.find(v=>v.kind === st.ver) || all.find(v=>v.kind === "tr") || all[0] || null;
+  }
+  const linesOf = c=>(versionOf(c) || {lines: []}).lines || [];
+  function placeOf(lines, at){
+    if(!(at >= 0) || !lines.length) return -1;
+    let lo = 0, hi = lines.length;
+    while(lo < hi){
+      const mid = (lo + hi) >> 1;
+      if(lines[mid][0] <= at) lo = mid + 1; else hi = mid;
+    }
+    return Math.max(0, lo - 1);
+  }
+  function plain(c){
+    const out = [nameOf(c), metaOf(c), "", L.meetbrief, c.sum.brief];
+    SECTIONS.forEach(([k, title])=>{
+      const rows = c.sum[k] || [];
+      if(!rows.length) return;
+      out.push("", title);
+      rows.forEach(x=>out.push("- " + (x.name ? x.name + ". " : "") + x.text + (x.by ? " — " + x.by : "") + (x.at >= 0 ? " (" + clock(x.at) + ")" : "")));
+    });
+    return out.join("\n");
+  }
+
+  function work(id){
+    const w = make("mtwork", "", "span"), s = make("mpct mtstage", stageText(workOf(id)), "span");
+    s.dataset.of = id;
+    w.append(s, icon("stop", "danger", "&#10005;", L.meetstop, ()=>stop(id)));
+    return w;
+  }
+  function maker(id){
+    if(workOf(id)) return work(id);
+    if(!can()) return null;
+    const bad = !!errorText(id);
+    return button("make", "mini", bad ? L.meetretry : L.meetmake, ()=>ask(id, bad));
+  }
+  function errorLine(id){
+    const t = errorText(id);
+    return t ? make("mterr", t) : null;
+  }
+
+  function card(c){
+    const d = make("stcard mtcard"), err = errorLine(c.id), foot = make("mtfoot");
+    d.append(make("mtname", nameOf(c)), make("mtmeta", metaOf(c)), c.sum ? make("mtbrief", c.brief) : make("mtfirst", c.first));
+    if(err) d.appendChild(err);
+    if(!c.sum || workOf(c.id)){
+      const m = maker(c.id);
+      if(m) foot.appendChild(m);
+    } else COUNTS.forEach(([k, text])=>{ if(c[k]) foot.appendChild(make("stbdg", fmtText(text, statsNum(c[k])), "span")); });
+    if(foot.childElementCount) d.appendChild(foot);
+    d.dataset.id = c.id;
+    d.dataset.k = "c:" + c.id;
+    pressable(d, ()=>open(c.id));
+    return d;
+  }
+  function paintList(){
+    list.textContent = "";
+    list.className = "mtcards" + (st.mode === "two" ? " two" : "");
+    if(!st.loaded) return;
+    const q = find();
+    findBox.style.display = st.total || q ? "" : "none";
+    st.rows.forEach(c=>list.appendChild(card(c)));
+    if(!st.rows.length) list.appendChild(make("histempty", st.total && q ? L.nofound : L.meetempty));
+  }
+
+  function item(kind, i, x, act){
+    const key = kind + ":" + i, timed = x.at >= 0;
+    const r = make("mtrow" + (timed ? "" : " still") + (st.mark && st.mark.key === key ? " on" : "")), text = make("mttext", "", "span");
+    if(x.name) text.appendChild(make("", x.name, "b"));
+    text.appendChild(document.createTextNode(x.text || ""));
+    if(x.by) text.append(" ", make("mtwho", "— " + x.by, "span"));
+    r.append(make("mttime", timed ? clock(x.at) : "", "span"), text);
+    r.dataset.k = key;
+    if(timed){
+      r.title = L.meetplace;
+      pressable(r, ()=>act(key, x.at));
+    }
+    return r;
+  }
+  function section(title, inside){
+    const s = make("stcard mtsec");
+    s.append(make("blklbl", title), ...inside);
+    return s;
+  }
+  function summary(c, act){
+    const out = [section(L.meetbrief, [make("mtbrief", c.sum.brief)])];
+    SECTIONS.forEach(([k, title])=>{
+      const rows = c.sum[k] || [];
+      if(rows.length) out.push(section(title, rows.map((x, i)=>item(k, i, x, act))));
+    });
+    return out;
+  }
+  function fillTalk(box, c){
+    const lines = linesOf(c), names = {}, hit = st.mark ? placeOf(lines, st.mark.at) : -1;
+    ((c.sum && c.sum.topics) || []).forEach(x=>{
+      const i = placeOf(lines, x.at);
+      if(i >= 0 && x.name) (names[i] = names[i] || []).push(x.name);
+    });
+    let last = "";
+    lines.forEach((l, i)=>{
+      (names[i] || []).forEach(n=>{ box.appendChild(make("mttopic", n)); last = ""; });
+      const t = clock(l[0]), r = make("mtrow still" + (i === hit ? " on" : ""));
+      r.append(make("mttime", i === hit || t !== last ? t : "", "span"), make("mttext", l[1], "span"));
+      r.dataset.line = i;
+      box.appendChild(r);
+      last = t;
+    });
+  }
+  function chips(items, on, act, cls, label){
+    const box = make("statchips sthchips " + cls);
+    box.setAttribute("role", "radiogroup");
+    box.setAttribute("aria-label", label);
+    items.forEach(([v, text])=>{
+      const b = button(cls + ":" + v, "cmdchip appchip statchip mtchip" + (v === on ? " on" : ""), text, ()=>{ if(v !== on) act(v); });
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(v === on));
+      b.dataset.v = v;
+      box.appendChild(b);
+    });
+    return box;
+  }
+  const talkBox = ()=>openBox.querySelector(".mtscroll") || content();
+  function talkEdge(box){
+    return box.getBoundingClientRect().top + (box === content() ? openBox.querySelector(".mthead").offsetHeight : 0);
+  }
+  const lineAt = i=>openBox.querySelector('[data-line="' + i + '"]');
+  function verChips(c){
+    const all = c.versions || [];
+    if(all.length < 2) return null;
+    return chips(all.map(v=>[v.kind, v.kind === "tr" ? L.meettr : L.meetorig]), versionOf(c).kind, v=>{
+      const box = talkBox(), edge = talkEdge(box), end = box.getBoundingClientRect().bottom, lines = linesOf(c);
+      const seen = [...openBox.querySelectorAll("[data-line]")].map(r=>[r, r.getBoundingClientRect()]);
+      const at = seen.find(([r, p])=>r.classList.contains("on") && p.bottom > edge && p.top < end) || seen.find(([, p])=>p.bottom > edge + 1);
+      const sec = !at ? -1 : at[0].classList.contains("on") ? st.mark.at : lines[Number(at[0].dataset.line)][0];
+      st.ver = v;
+      paint();
+      const now = lineAt(placeOf(linesOf(c), sec));
+      if(now) talkBox().scrollTop += now.getBoundingClientRect().top - at[1].top;
+    }, "mtver", L.meettalk);
+  }
+  function toPlace(at){
+    const r = lineAt(placeOf(linesOf(st.doc), at));
+    if(!r) return;
+    const box = talkBox(), edge = talkEdge(box);
+    box.scrollTop += r.getBoundingClientRect().top - edge - Math.round((box.getBoundingClientRect().bottom - edge) / 3);
+  }
+  const fileButton = c=>icon("file", "", "↗", L.meetfile, ()=>openFile(c));
+
+  function head(c, extra){
+    const h = make("mthead"), t = make("mtt");
+    t.append(make("sthbig", nameOf(c)), make("sthsub", metaOf(c)));
+    h.append(icon("back", "mtback", I_CAL_PREV, L.meetback, back), t);
+    if(c.sum) h.appendChild(workOf(c.id) ? work(c.id) : button("copy", "mini", L.meetcopy, ()=>copy(c)));
+    if(extra) h.appendChild(extra);
+    return h;
+  }
+  function ending(c){
+    const e = make("mtend"), err = c.sum ? errorLine(c.id) : null, busy = !!workOf(c.id);
+    if(err) e.appendChild(err);
+    e.append(c.sum && can() ? button("redo", "mini", L.meetredo, ()=>ask(c.id, true), busy) : make("", "", "span"),
+      button("del", "mini danger", L.meetdel, ()=>remove(c), busy));
+    return e;
+  }
+  function nothing(c){
+    const n = make("stcard mtnone"), err = errorLine(c.id), m = maker(c.id);
+    n.appendChild(make("blklbl", L.meetnone));
+    if(err) n.appendChild(err);
+    if(m) n.appendChild(m);
+    return n;
+  }
+  function paintSplit(c){
+    const s = make("mtsplit" + (c.sum ? "" : " bare")), left = make("mtsecs"), talk = make("stcard mttalk"), th = make("sthead"), sc = make("mtscroll");
+    const vers = verChips(c);
+    const go = (key, at)=>{ st.mark = {key: key, at: at}; paint(); toPlace(at); };
+    left.append(...(c.sum ? summary(c, go) : [nothing(c)]), ending(c));
+    th.appendChild(make("blklbl", L.meettalk, "span"));
+    if(vers) th.appendChild(vers);
+    th.appendChild(fileButton(c));
+    fillTalk(sc, c);
+    talk.append(th, sc);
+    s.append(left, talk);
+    openBox.append(head(c), s);
+  }
+  function paintFlow(c){
+    const bar = make("mtbar"), talk = st.tab === "talk" || !c.sum, col = make("mtsecs"), vers = talk ? verChips(c) : null;
+    if(c.sum) bar.appendChild(chips([["sum", L.meetsum], ["talk", L.meettalk]], st.tab, v=>{
+      if(v === "talk") st.sumTop = content().scrollTop;
+      st.tab = v;
+      paint();
+      content().scrollTop = v === "sum" ? st.sumTop : 0;
+      if(v === "talk" && st.mark) toPlace(st.mark.at);
+    }, "mttabs", nameOf(c)));
+    else bar.appendChild(make("blklbl", L.meettalk, "span"));
+    if(talk){
+      bar.appendChild(make("", "", "i"));
+      if(vers) bar.appendChild(vers);
+      bar.appendChild(fileButton(c));
+    }
+    if(!c.sum) col.appendChild(nothing(c));
+    if(talk){
+      const f = make("stcard mtflow");
+      fillTalk(f, c);
+      col.appendChild(f);
+    } else col.append(...summary(c, (key, at)=>{
+      st.sumTop = content().scrollTop;
+      st.mark = {key: key, at: at};
+      st.tab = "talk";
+      paint();
+      toPlace(at);
+    }));
+    if(!talk || !c.sum) col.appendChild(ending(c));
+    openBox.append(head(c, bar), col);
+  }
+
+  function shapeNow(){
+    return JSON.stringify([st.meet.work.map(j=>j.id).sort(), Object.keys(st.sent).sort(), Object.keys(st.ended).sort(), st.meet.errs, can()]);
+  }
+  function paintStages(){
+    page.querySelectorAll(".mtstage").forEach(e=>{
+      const j = workOf(e.dataset.of), t = j ? stageText(j) : "";
+      if(j && e.textContent !== t) e.textContent = t;
+    });
+  }
+  function paint(){
+    const box = content(), top = box.scrollTop, inner = openBox.querySelector(".mtscroll");
+    const now = document.activeElement, key = page.contains(now) ? now.dataset.k : "";
+    const own = list.contains(now) ? (now.closest("[data-id]") || {dataset: {}}).dataset.id : "";
+    if(inner) st.talkTop = inner.scrollTop;
+    st.shape = shapeNow();
+    paintNotice();
+    st.mode = mode();
+    page.classList.toggle("open", !!st.doc);
+    home.style.display = st.doc ? "none" : "";
+    openBox.style.display = st.doc ? "" : "none";
+    openBox.textContent = "";
+    if(!st.doc) paintList();
+    else if(st.mode === "split") paintSplit(st.doc);
+    else paintFlow(st.doc);
+    layout();
+    if(curTab !== "meetings") return;
+    box.scrollTop = top;
+    const sc = openBox.querySelector(".mtscroll");
+    if(sc) sc.scrollTop = st.talkTop;
+    if(!key || now.isConnected) return;
+    const scope = own ? [...list.querySelectorAll("[data-id]")].find(e=>e.dataset.id === own) : page;
+    const same = scope && (scope.dataset.k === key ? scope : [...scope.querySelectorAll("[data-k]")].find(e=>e.dataset.k === key) || (own && scope));
+    if(same) same.focus({preventScroll: true});
+  }
+
+  function update(m){
+    const next = Object.assign({rev: 0, work: [], errs: {}, server: false, bin: true}, m);
+    next.work = next.work || [];
+    next.errs = next.errs || {};
+    st.meet = next;
+    if(curTab !== "meetings") return;
+    if(shapeNow() !== st.shape) paint();
+    else {
+      const was = st.notice;
+      paintNotice();
+      paintStages();
+      if(was !== st.notice) layout();
+    }
+    if(next.rev !== st.asked) load();
+  }
+  function leave(){
+    const inner = openBox.querySelector(".mtscroll");
+    st.top = content().scrollTop;
+    if(inner) st.talkTop = inner.scrollTop;
+  }
+  function enter(){
+    const inner = openBox.querySelector(".mtscroll");
+    if(inner) inner.scrollTop = st.talkTop;
+    paint();
+    content().scrollTop = st.top;
+    load();
+    refreshState();
+  }
+  function init(){
+    page = byId("p-meetings");
+    notice = byId("meet_notice");
+    home = byId("meet_home");
+    list = byId("meet_list");
+    findBox = byId("meet_findbox");
+    openBox = byId("meet_open");
+    byId("meeting_auto").checked = !!CFG.meeting_auto;
+    const lang = byId("meeting_language");
+    lang.value = meetLang || statsUI();
+    if(!lang.value) lang.value = "en";
+    lang.addEventListener("change", ()=>{ meetLang = lang.value; });
+    findBox.addEventListener("change", e=>e.stopPropagation());
+    find = wireFilter("meet_find", "meet_find_clear", ()=>{
+      clearTimeout(findTimer);
+      findTimer = setTimeout(load, WAIT);
+    });
+    byId("subtitles_save").addEventListener("change", ()=>setTimeout(()=>{ paintNotice(); layout(); }, 0));
+    document.addEventListener("keydown", e=>{
+      if(e.key !== "Escape" || e.defaultPrevented || wizOn || curTab !== "meetings" || !st.openId || document.querySelector(".modal-bg")) return;
+      if(/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return;
+      e.preventDefault();
+      back();
+    });
+    if(window.ResizeObserver) new ResizeObserver(layout).observe(content());
+  }
+  return {init, update, enter, leave, back, home: closeDoc};
+})();
 let curTab = "state";
 function show(p){
+  if(curTab === "meetings" && p !== curTab) meetTab.leave();
   curTab = p;
   document.querySelectorAll(".nav").forEach(b=>{
     const on = b.dataset.p === p;
@@ -7552,6 +8206,7 @@ function show(p){
   if(p==="post") refreshLLM();
   if(p==="library"){ refreshLLM(); refreshModels(); }
   document.querySelector(".content").scrollTop = 0;
+  if(p==="meetings") meetTab.enter();
   if(p==="help" && helpMark) helpMark();
 }
 function bindLabels(){
@@ -7569,7 +8224,7 @@ function searchMatches(s){
   const items = [...document.querySelectorAll(".page .row, .page .mrow, .page .sumrow, .page .sect, .page .blklbl, .page .hint, .page .mslot, .page .wizh, #p-subs .srchead, #p-library .librow, .about p, .about li")];
   const seen = new Set();
   return items.filter(r=>{
-    if(r.closest(".hshot")) return false;
+    if(r.closest(".hshot, #meet_list, #meet_open")) return false;
     if(!r.textContent.toLowerCase().includes(s)) return false;
     if(seen.has(r)) return false;
     seen.add(r);
@@ -7584,6 +8239,7 @@ function showHit(i){
   const found = hits[hitAt];
   const hit = (found.matches(".srchead") && found.closest(".srccard")) || found;
   const page = hit.closest(".page");
+  if(page.id === "p-meetings") meetTab.home();
   show(page.id.slice(2));
   hit.classList.add("hit");
   if(hit.scrollIntoView) hit.scrollIntoView({block:"center"});
@@ -8704,6 +9360,7 @@ document.querySelector(".content").addEventListener("change", e=>{
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{
   const p = b.dataset.p;
   if(p !== curTab) show(p);
+  else if(p === "meetings") meetTab.back();
 });
 document.querySelector(".header").addEventListener("mousedown", e=>{
   if(e.target.closest("button, input, select, textarea, a, .omni")) return;
@@ -8713,6 +9370,7 @@ load();
 (async ()=>{
   initStateScreen();
   initSubs();
+  meetTab.init();
   initSrvCards();
   initContacts();
   renderDeps();
@@ -8758,7 +9416,7 @@ load();
   await refreshLLM();
   if(window.appReady) appReady();
 })();
-const tabAlias = {library:"library", general:"state", rec:"models", proc:"text", server:"system", about:"about", state:"state", dictation:"dictation", history:"history", mic:"mic", models:"models", text:"text", translate:"dictation", system:"system", post:"post", subs:"subs", subtitles:"subs", help:"help", contacts:"contacts", stats:"stats", statistics:"stats"};
+const tabAlias = {library:"library", general:"state", rec:"models", proc:"text", server:"system", about:"about", state:"state", dictation:"dictation", history:"history", mic:"mic", models:"models", text:"text", translate:"dictation", system:"system", post:"post", subs:"subs", subtitles:"subs", meetings:"meetings", help:"help", contacts:"contacts", stats:"stats", statistics:"stats"};
 if(String(CFG._tab || "").indexOf(":") > 0) setTimeout(()=>jumpTo(CFG._tab), 0);
 show(tabAlias[String(CFG._tab || "").split(":")[0]] || "state");
 if(CFG._wizard || CFG._tab === "wizard") wizStart();
