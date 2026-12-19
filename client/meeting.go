@@ -780,8 +780,24 @@ func runMeetCheck(args []string) {
 		}
 		cfg.SubtitlesSave = false
 		app.meetCheckMake(args[1], sound)
+	case what == "after" && len(args) >= 2:
+		if !strings.HasSuffix(strings.ToLower(args[1]), ".wav") {
+			log.Printf("meetcheck: after needs a .wav file, the sound of the computer is never used")
+			return
+		}
+		sound, err := openWavSound(args[1])
+		if err != nil {
+			log.Printf("meetcheck: the file %s cannot be used: %v", args[1], err)
+			return
+		}
+		cfg.SubtitlesTranslator = subtitles.ChoiceQuality
+		cfg.SubtitlesTranslateOn = true
+		cfg.SubtitlesTranslate = "ru"
+		cfg.SubtitlesSave = true
+		cfg.MeetingAuto = true
+		app.meetCheckAfter(sound)
 	default:
-		log.Printf("meetcheck: needs list, make <id> [language] or race <id> <file.wav>")
+		log.Printf("meetcheck: needs list, make <id> [language], race <id> <file.wav> or after <file.wav>")
 	}
 }
 
@@ -814,6 +830,52 @@ func (a *App) meetCheckRace(sound *wavSound) {
 	log.Printf("meetcheck: the subtitles ended after %.1f s", time.Since(started).Seconds())
 }
 
+func (a *App) meetCheckAfter(sound *wavSound) {
+	sound.mu.Lock()
+	sound.start = time.Now()
+	sound.mu.Unlock()
+	decided := make(chan struct{})
+	a.subMu.Lock()
+	r, err := startSubtitlesRun(a, a.snapshot(), subOptions{sound: sound, onEnd: func(r *subRun) {
+		a.subMu.Lock()
+		if a.sub == r {
+			a.sub = nil
+		}
+		a.subMu.Unlock()
+		go func() {
+			defer close(decided)
+			a.meetAfterRun(r)
+		}()
+	}})
+	if err != nil {
+		a.subMu.Unlock()
+		log.Printf("meetcheck: the subtitles did not start: %s", logText(err))
+		return
+	}
+	a.sub = r
+	a.subMu.Unlock()
+	log.Printf("meetcheck: subtitles over %.1f s of sound from the file", sound.seconds())
+	for end := time.Now().Add(time.Duration(sound.seconds()*float64(time.Second)) + 2*time.Second); time.Now().Before(end) && !r.ended(); {
+		time.Sleep(100 * time.Millisecond)
+	}
+	if f := qualityDown(); f != nil {
+		log.Printf("meetcheck: the translator of the subtitles did not start (%s)", f.code)
+	} else {
+		log.Printf("meetcheck: the translator of the subtitles is alive: %v, the engine of the summary is alive: %v", a.gpuEng.live() != nil, a.meetEngineAlive())
+	}
+	a.stopSubtitles("the check time is over", subStopDrain)
+	<-decided
+	started := time.Now()
+	id := meeting.StampOf(r.started)
+	if !a.meet.q.Busy(id) && a.meet.q.Errors()[id] == "" {
+		if m, err := a.meetStore().Load(id); err == nil && m.Summary == nil {
+			log.Printf("meetcheck: %s has no summary, %d s, %d version(s), an engine is alive: %v", id, m.Seconds, len(m.Versions), a.gpuEng.live() != nil || a.meetEngineAlive())
+			return
+		}
+	}
+	a.meetCheckWait(id, started, nil)
+}
+
 func (a *App) meetEngineAlive() bool {
 	a.meet.gate.Lock()
 	defer a.meet.gate.Unlock()
@@ -826,6 +888,10 @@ func (a *App) meetCheckMake(id string, sound *wavSound) {
 		log.Printf("meetcheck: %s cannot be summed up: %s", id, code)
 		return
 	}
+	a.meetCheckWait(id, started, sound)
+}
+
+func (a *App) meetCheckWait(id string, started time.Time, sound *wavSound) {
 	seen := ""
 	reading := time.Time{}
 	var race chan struct{}
