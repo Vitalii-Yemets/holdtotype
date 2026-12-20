@@ -613,9 +613,9 @@ var settingsStrings = map[string]map[string]string{
 		"S_SUBS_TRM_W_TIMEOUT": "движок не ответил вовремя",
 		"S_SUBS_TRM_W_PORT": "его порт занят другой программой",
 		"S_SUBS_TRM_W_EXE": "рядом с программой нет llama-server-gpu.exe",
-		"S_NAV_MEET": "Встречи",
-		"S_MEET_HINT": "разговоры длиннее минуты, которые субтитры сохранили в файл",
-		"S_MEET_FIND": "Найти во встречах…",
+		"S_NAV_MEET": "Сводки",
+		"S_MEET_HINT": "по разговорам длиннее минуты, которые субтитры сохранили в файл",
+		"S_MEET_FIND": "Найти в сводках…",
 		"S_MEET_EMPTY": "Здесь появятся разговоры, которые субтитры сохранят в файл.",
 		"S_MEET_SUM": "Сводка",
 		"S_MEET_AUTO": "Делать сводку сразу после встречи",
@@ -633,7 +633,7 @@ var settingsStrings = map[string]map[string]string{
 		"S_MEET_RETRY": "Попробовать ещё раз",
 		"S_MEET_REDO": "Сделать заново",
 		"S_MEET_DEL": "Удалить встречу",
-		"S_MEET_BACK": "Все встречи",
+		"S_MEET_BACK": "Все сводки",
 		"S_MEET_STOP": "Остановить",
 		"S_MEET_FILE": "Открыть файл расшифровки",
 		"S_MEET_PLACE": "Показать это место разговора",
@@ -1506,8 +1506,8 @@ var settingsStrings = map[string]map[string]string{
 			"<tr><td>Сохранять расшифровку</td><td>Каждый запуск пишет текстовый файл в папку transcripts рядом с программой: первая строка с датой, языком и моделью, затем каждая готовая строка со временем, когда она началась. Пока первая строка не готова, ничего не пишется. Когда перевод включён, в имени файла расшифровки стоят original и код языка речи, а рядом появляется второй файл, с translation и кодом языка перевода, например 2026-11-12_10-18-29_original_EN.txt и 2026-11-12_10-18-29_translation_RU.txt. Строка «Папка расшифровок» показывает, где они лежат, а кнопка «Открыть папку» открывает эту папку.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">Собеседники должны знать, что их речь записывается текстом.</div>" +
-			"<p class=\"wh\" id=\"s-meet\">Вкладка «Встречи»</p>" +
-			"<p>Встреча — это разговор, который субтитры сохранили в файл: звонок, лекция или видео длиннее минуты. Вкладка показывает их все, от новых к старым, и поиск у заголовка списка ищет не только в сводках, но и в самих разговорах. Нажмите на карточку, и встреча откроется; стрелка слева от названия, Esc или нажатие на «Встречи» в меню возвращают к списку.</p>" +
+			"<p class=\"wh\" id=\"s-meet\">Вкладка «Сводки»</p>" +
+			"<p>Встреча — это разговор, который субтитры сохранили в файл: звонок, лекция или видео длиннее минуты. Вкладка показывает их все, от новых к старым, и поиск у заголовка списка ищет не только в сводках, но и в самих разговорах. Нажмите на карточку, и встреча откроется; стрелка слева от названия, Esc или нажатие на «Сводки» в меню возвращают к списку.</p>" +
 			"<p>Для любой встречи можно получить сводку: что обсудили, что решили и что нужно сделать. Настройки сводки стоят под списком, в блоке «Сводка».</p>" +
 			"<table class=\"hopt\">" +
 			"<tr><td>Сделать сводку</td><td>Кнопка на карточке встречи и внутри неё. Если модели ещё нет, программа спросит, скачать ли её, и напишет сводку, когда модель будет готова. Несколько встреч встают в очередь, крестик рядом с ходом работы останавливает её.</td></tr>" +
@@ -1735,9 +1735,9 @@ var settingsStrings = map[string]map[string]string{
 		"S_SUBS_TRM_W_TIMEOUT": "the engine did not answer in time",
 		"S_SUBS_TRM_W_PORT": "its port is taken by another program",
 		"S_SUBS_TRM_W_EXE": "llama-server-gpu.exe is missing next to the program",
-		"S_NAV_MEET": "Meetings",
-		"S_MEET_HINT": "conversations longer than a minute that subtitles saved to a file",
-		"S_MEET_FIND": "Find in meetings…",
+		"S_NAV_MEET": "Summaries",
+		"S_MEET_HINT": "of conversations longer than a minute that subtitles saved to a file",
+		"S_MEET_FIND": "Find in summaries…",
 		"S_MEET_EMPTY": "Conversations that subtitles save to a file will appear here.",
 		"S_MEET_SUM": "Summary",
 		"S_MEET_AUTO": "Write the summary right after a meeting",
@@ -1755,7 +1755,7 @@ var settingsStrings = map[string]map[string]string{
 		"S_MEET_RETRY": "Try again",
 		"S_MEET_REDO": "Write it again",
 		"S_MEET_DEL": "Delete the meeting",
-		"S_MEET_BACK": "All meetings",
+		"S_MEET_BACK": "All summaries",
 		"S_MEET_STOP": "Stop",
 		"S_MEET_FILE": "Open the transcript file",
 		"S_MEET_PLACE": "Show this place in the conversation",
@@ -2628,8 +2628,8 @@ var settingsStrings = map[string]map[string]string{
 			"<tr><td>Save the transcript</td><td>Every run writes a text file into the transcripts folder next to the program: a first line with the date, the language and the model, then each finished line with the time it began. Nothing is written until the first line is finished. When translation is on, the transcript's name carries original and the code of the speech language, and a second file appears beside it with translation and the code of the target language, for example 2026-11-12_10-18-29_original_EN.txt and 2026-11-12_10-18-29_translation_RU.txt. The “Transcripts folder” row shows where they are, and the “Open the folder” button opens that folder.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">The people you talk to should know they are being transcribed.</div>" +
-			"<p class=\"wh\" id=\"s-meet\">The “Meetings” tab</p>" +
-			"<p>A meeting is a conversation that subtitles saved to a file: a call, a lecture or a video longer than a minute. The tab shows them all, the newest first, and the search at the head of the list looks not only in the summaries but in the conversations themselves. Press a card and the meeting opens; the arrow to the left of its name, Esc or a press on “Meetings” in the menu takes you back to the list.</p>" +
+			"<p class=\"wh\" id=\"s-meet\">The “Summaries” tab</p>" +
+			"<p>A meeting is a conversation that subtitles saved to a file: a call, a lecture or a video longer than a minute. The tab shows them all, the newest first, and the search at the head of the list looks not only in the summaries but in the conversations themselves. Press a card and the meeting opens; the arrow to the left of its name, Esc or a press on “Summaries” in the menu takes you back to the list.</p>" +
 			"<p>Any meeting can get a summary: what was discussed, what was decided and what has to be done. Its settings stand under the list, in the “Summary” block.</p>" +
 			"<table class=\"hopt\">" +
 			"<tr><td>Write a summary</td><td>The button on the card of a meeting and inside it. If the model is not there yet, the app asks whether to download it and writes the summary when the model is ready. Several meetings stand in a queue, and the cross beside the progress stops the work.</td></tr>" +

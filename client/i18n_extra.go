@@ -731,9 +731,9 @@ func init() {
 		"S_SUBS_TRM_W_TIMEOUT": "die Engine hat nicht rechtzeitig geantwortet",
 		"S_SUBS_TRM_W_PORT": "ihr Port ist von einem anderen Programm belegt",
 		"S_SUBS_TRM_W_EXE": "llama-server-gpu.exe fehlt neben dem Programm",
-		"S_NAV_MEET": "Besprechungen",
-		"S_MEET_HINT": "Gespräche von mehr als einer Minute, die die Untertitel in eine Datei geschrieben haben",
-		"S_MEET_FIND": "Besprechung finden…",
+		"S_NAV_MEET": "Zusammenfassungen",
+		"S_MEET_HINT": "zu Gesprächen von mehr als einer Minute, die die Untertitel in eine Datei geschrieben haben",
+		"S_MEET_FIND": "Zusammenfassung finden…",
 		"S_MEET_EMPTY": "Hier erscheinen die Gespräche, die die Untertitel in eine Datei schreiben.",
 		"S_MEET_SUM": "Zusammenfassung",
 		"S_MEET_AUTO": "Zusammenfassung gleich nach der Besprechung schreiben",
@@ -751,7 +751,7 @@ func init() {
 		"S_MEET_RETRY": "Noch einmal versuchen",
 		"S_MEET_REDO": "Neu schreiben",
 		"S_MEET_DEL": "Besprechung löschen",
-		"S_MEET_BACK": "Alle Besprechungen",
+		"S_MEET_BACK": "Alle Zusammenfassungen",
 		"S_MEET_STOP": "Stoppen",
 		"S_MEET_FILE": "Datei mit der Mitschrift öffnen",
 		"S_MEET_PLACE": "Diese Stelle im Gespräch zeigen",
@@ -1495,8 +1495,8 @@ func init() {
 			"<tr><td>Mitschrift speichern</td><td>Jeder Durchlauf schreibt eine Textdatei in den Ordner transcripts neben dem Programm: eine erste Zeile mit Datum, Sprache und Modell, dann jede fertige Zeile mit der Uhrzeit, zu der sie begann. Bis die erste Zeile fertig ist, wird nichts geschrieben. Bei eingeschalteter Übersetzung trägt der Name der Mitschrift original und den Code der gesprochenen Sprache, und daneben entsteht eine zweite Datei mit translation und dem Code der Zielsprache, etwa 2026-11-12_10-18-29_original_EN.txt und 2026-11-12_10-18-29_translation_RU.txt. Die Zeile „Ordner der Mitschriften“ zeigt, wo sie liegen, und die Schaltfläche „Ordner öffnen“ öffnet diesen Ordner.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">Ihre Gesprächspartner sollten wissen, dass ihre Worte mitgeschrieben werden.</div>" +
-			"<p class=\"wh\" id=\"s-meet\">Die Registerkarte „Besprechungen“</p>" +
-			"<p>Eine Besprechung ist ein Gespräch, das die Untertitel in eine Datei geschrieben haben: ein Anruf, ein Vortrag oder ein Video von mehr als einer Minute. Die Registerkarte zeigt alle, die neuesten zuerst, und die Suche über der Liste sucht nicht nur in den Zusammenfassungen, sondern auch in den Gesprächen selbst. Klicken Sie auf eine Karte, und die Besprechung öffnet sich; der Pfeil links vom Namen, Esc oder ein Klick auf „Besprechungen“ im Menü führen zur Liste zurück.</p>" +
+			"<p class=\"wh\" id=\"s-meet\">Die Registerkarte „Zusammenfassungen“</p>" +
+			"<p>Eine Besprechung ist ein Gespräch, das die Untertitel in eine Datei geschrieben haben: ein Anruf, ein Vortrag oder ein Video von mehr als einer Minute. Die Registerkarte zeigt alle, die neuesten zuerst, und die Suche über der Liste sucht nicht nur in den Zusammenfassungen, sondern auch in den Gesprächen selbst. Klicken Sie auf eine Karte, und die Besprechung öffnet sich; der Pfeil links vom Namen, Esc oder ein Klick auf „Zusammenfassungen“ im Menü führen zur Liste zurück.</p>" +
 			"<p>Jede Besprechung kann eine Zusammenfassung bekommen: was besprochen wurde, was beschlossen wurde und was zu tun ist. Die Einstellungen dazu stehen unter der Liste, im Block „Zusammenfassung“.</p>" +
 			"<table class=\"hopt\">" +
 			"<tr><td>Zusammenfassung schreiben</td><td>Die Schaltfläche auf der Karte einer Besprechung und darin. Fehlt das Modell noch, fragt die App, ob sie es herunterladen soll, und schreibt die Zusammenfassung, sobald das Modell bereit ist. Mehrere Besprechungen stehen in einer Warteschlange, das Kreuz neben dem Fortschritt hält die Arbeit an.</td></tr>" +
@@ -1723,9 +1723,9 @@ func init() {
 		"S_SUBS_TRM_W_TIMEOUT": "le moteur n'a pas répondu à temps",
 		"S_SUBS_TRM_W_PORT": "son port est pris par un autre programme",
 		"S_SUBS_TRM_W_EXE": "llama-server-gpu.exe manque à côté du programme",
-		"S_NAV_MEET": "Réunions",
-		"S_MEET_HINT": "les conversations de plus d'une minute que les sous-titres ont enregistrées dans un fichier",
-		"S_MEET_FIND": "Trouver une réunion…",
+		"S_NAV_MEET": "Résumés",
+		"S_MEET_HINT": "des conversations de plus d'une minute que les sous-titres ont enregistrées dans un fichier",
+		"S_MEET_FIND": "Trouver un résumé…",
 		"S_MEET_EMPTY": "Ici apparaîtront les conversations que les sous-titres enregistrent dans un fichier.",
 		"S_MEET_SUM": "Résumé",
 		"S_MEET_AUTO": "Rédiger le résumé juste après la réunion",
@@ -1743,7 +1743,7 @@ func init() {
 		"S_MEET_RETRY": "Réessayer",
 		"S_MEET_REDO": "Rédiger à nouveau",
 		"S_MEET_DEL": "Supprimer la réunion",
-		"S_MEET_BACK": "Toutes les réunions",
+		"S_MEET_BACK": "Tous les résumés",
 		"S_MEET_STOP": "Arrêter",
 		"S_MEET_FILE": "Ouvrir le fichier de transcription",
 		"S_MEET_PLACE": "Montrer ce passage de la conversation",
@@ -2487,8 +2487,8 @@ func init() {
 			"<tr><td>Enregistrer la transcription</td><td>Chaque session écrit un fichier texte dans le dossier transcripts à côté du programme : une première ligne avec la date, la langue et le modèle, puis chaque ligne terminée avec l'heure à laquelle elle a commencé. Rien n'est écrit tant que la première ligne n'est pas terminée. Quand la traduction est activée, le nom de la transcription porte original et le code de la langue parlée, et un second fichier apparaît à côté, avec translation et le code de la langue cible, par exemple 2026-11-12_10-18-29_original_EN.txt et 2026-11-12_10-18-29_translation_RU.txt. La ligne « Dossier des transcriptions » montre où ils se trouvent, et le bouton « Ouvrir le dossier » ouvre ce dossier.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">Vos interlocuteurs doivent savoir que leurs paroles sont transcrites.</div>" +
-			"<p class=\"wh\" id=\"s-meet\">L'onglet « Réunions »</p>" +
-			"<p>Une réunion est une conversation que les sous-titres ont enregistrée dans un fichier : un appel, un cours ou une vidéo de plus d'une minute. L'onglet les montre toutes, les plus récentes d'abord, et la recherche en tête de liste regarde non seulement dans les résumés mais aussi dans les conversations. Cliquez sur une carte et la réunion s'ouvre ; la flèche à gauche de son nom, Échap ou un clic sur « Réunions » dans le menu ramènent à la liste.</p>" +
+			"<p class=\"wh\" id=\"s-meet\">L'onglet « Résumés »</p>" +
+			"<p>Une réunion est une conversation que les sous-titres ont enregistrée dans un fichier : un appel, un cours ou une vidéo de plus d'une minute. L'onglet les montre toutes, les plus récentes d'abord, et la recherche en tête de liste regarde non seulement dans les résumés mais aussi dans les conversations. Cliquez sur une carte et la réunion s'ouvre ; la flèche à gauche de son nom, Échap ou un clic sur « Résumés » dans le menu ramènent à la liste.</p>" +
 			"<p>Chaque réunion peut recevoir un résumé : ce qui a été discuté, ce qui a été décidé et ce qu'il faut faire. Ses réglages se trouvent sous la liste, dans le bloc « Résumé ».</p>" +
 			"<table class=\"hopt\">" +
 			"<tr><td>Rédiger le résumé</td><td>Le bouton sur la carte d'une réunion et à l'intérieur. Si le modèle n'est pas encore là, l'application demande s'il faut le télécharger et rédige le résumé quand le modèle est prêt. Plusieurs réunions se mettent en file, et la croix à côté de la progression arrête le travail.</td></tr>" +
@@ -2715,9 +2715,9 @@ func init() {
 		"S_SUBS_TRM_W_TIMEOUT": "el motor no respondió a tiempo",
 		"S_SUBS_TRM_W_PORT": "su puerto lo ocupa otro programa",
 		"S_SUBS_TRM_W_EXE": "falta llama-server-gpu.exe junto al programa",
-		"S_NAV_MEET": "Reuniones",
-		"S_MEET_HINT": "conversaciones de más de un minuto que los subtítulos guardaron en un archivo",
-		"S_MEET_FIND": "Buscar en reuniones…",
+		"S_NAV_MEET": "Resúmenes",
+		"S_MEET_HINT": "de las conversaciones de más de un minuto que los subtítulos guardaron en un archivo",
+		"S_MEET_FIND": "Buscar en resúmenes…",
 		"S_MEET_EMPTY": "Aquí aparecerán las conversaciones que los subtítulos guarden en un archivo.",
 		"S_MEET_SUM": "Resumen",
 		"S_MEET_AUTO": "Escribir el resumen justo después de la reunión",
@@ -2735,7 +2735,7 @@ func init() {
 		"S_MEET_RETRY": "Intentar de nuevo",
 		"S_MEET_REDO": "Escribir de nuevo",
 		"S_MEET_DEL": "Eliminar la reunión",
-		"S_MEET_BACK": "Todas las reuniones",
+		"S_MEET_BACK": "Todos los resúmenes",
 		"S_MEET_STOP": "Detener",
 		"S_MEET_FILE": "Abrir el archivo de la transcripción",
 		"S_MEET_PLACE": "Mostrar este momento de la conversación",
@@ -3479,8 +3479,8 @@ func init() {
 			"<tr><td>Guardar la transcripción</td><td>Cada sesión escribe un archivo de texto en la carpeta transcripts junto al programa: una primera línea con la fecha, el idioma y el modelo, y luego cada línea terminada con la hora en que empezó. No se escribe nada hasta que la primera línea está terminada. Con la traducción activada, el nombre de la transcripción lleva original y el código del idioma hablado, y a su lado aparece un segundo archivo con translation y el código del idioma de destino, por ejemplo 2026-11-12_10-18-29_original_EN.txt y 2026-11-12_10-18-29_translation_RU.txt. La fila «Carpeta de transcripciones» muestra dónde están, y el botón «Abrir la carpeta» abre esa carpeta.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">Las personas con las que hablas deben saber que se transcribe lo que dicen.</div>" +
-			"<p class=\"wh\" id=\"s-meet\">La pestaña «Reuniones»</p>" +
-			"<p>Una reunión es una conversación que los subtítulos guardaron en un archivo: una llamada, una clase o un vídeo de más de un minuto. La pestaña las muestra todas, primero las más recientes, y la búsqueda sobre la lista busca no solo en los resúmenes, sino también en las propias conversaciones. Pulsa una tarjeta y la reunión se abre; la flecha a la izquierda del nombre, Esc o una pulsación en «Reuniones» en el menú te devuelven a la lista.</p>" +
+			"<p class=\"wh\" id=\"s-meet\">La pestaña «Resúmenes»</p>" +
+			"<p>Una reunión es una conversación que los subtítulos guardaron en un archivo: una llamada, una clase o un vídeo de más de un minuto. La pestaña las muestra todas, primero las más recientes, y la búsqueda sobre la lista busca no solo en los resúmenes, sino también en las propias conversaciones. Pulsa una tarjeta y la reunión se abre; la flecha a la izquierda del nombre, Esc o una pulsación en «Resúmenes» en el menú te devuelven a la lista.</p>" +
 			"<p>Cualquier reunión puede tener un resumen: de qué se habló, qué se decidió y qué hay que hacer. Sus ajustes están debajo de la lista, en el bloque «Resumen».</p>" +
 			"<table class=\"hopt\">" +
 			"<tr><td>Escribir el resumen</td><td>El botón en la tarjeta de una reunión y dentro de ella. Si el modelo aún no está, la aplicación pregunta si descargarlo y escribe el resumen cuando el modelo está listo. Varias reuniones se ponen en cola, y la cruz junto al avance detiene el trabajo.</td></tr>" +
@@ -3707,9 +3707,9 @@ func init() {
 		"S_SUBS_TRM_W_TIMEOUT": "il motore non ha risposto in tempo",
 		"S_SUBS_TRM_W_PORT": "la sua porta è occupata da un altro programma",
 		"S_SUBS_TRM_W_EXE": "manca llama-server-gpu.exe accanto al programma",
-		"S_NAV_MEET": "Riunioni",
-		"S_MEET_HINT": "conversazioni di più di un minuto che i sottotitoli hanno salvato in un file",
-		"S_MEET_FIND": "Cerca nelle riunioni…",
+		"S_NAV_MEET": "Riassunti",
+		"S_MEET_HINT": "delle conversazioni di più di un minuto che i sottotitoli hanno salvato in un file",
+		"S_MEET_FIND": "Cerca nei riassunti…",
 		"S_MEET_EMPTY": "Qui compariranno le conversazioni che i sottotitoli salvano in un file.",
 		"S_MEET_SUM": "Riassunto",
 		"S_MEET_AUTO": "Scrivere il riassunto subito dopo la riunione",
@@ -3727,7 +3727,7 @@ func init() {
 		"S_MEET_RETRY": "Riprova",
 		"S_MEET_REDO": "Riscrivi",
 		"S_MEET_DEL": "Elimina la riunione",
-		"S_MEET_BACK": "Tutte le riunioni",
+		"S_MEET_BACK": "Tutti i riassunti",
 		"S_MEET_STOP": "Ferma",
 		"S_MEET_FILE": "Apri il file della trascrizione",
 		"S_MEET_PLACE": "Mostra questo punto della conversazione",
@@ -4471,8 +4471,8 @@ func init() {
 			"<tr><td>Salva la trascrizione</td><td>Ogni sessione scrive un file di testo nella cartella transcripts accanto al programma: una prima riga con data, lingua e modello, poi ogni riga finita con l'ora in cui è cominciata. Finché la prima riga non è finita, non viene scritto nulla. Con la traduzione attiva, il nome della trascrizione porta original e il codice della lingua parlata, e accanto compare un secondo file con translation e il codice della lingua di destinazione, per esempio 2026-11-12_10-18-29_original_EN.txt e 2026-11-12_10-18-29_translation_RU.txt. La riga «Cartella delle trascrizioni» mostra dove si trovano, e il pulsante «Apri la cartella» apre quella cartella.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">Le persone con cui parli devono sapere che le loro parole vengono trascritte.</div>" +
-			"<p class=\"wh\" id=\"s-meet\">La scheda «Riunioni»</p>" +
-			"<p>Una riunione è una conversazione che i sottotitoli hanno salvato in un file: una chiamata, una lezione o un video di più di un minuto. La scheda le mostra tutte, prima le più recenti, e la ricerca in testa all'elenco cerca non solo nei riassunti ma anche nelle conversazioni. Premi una tessera e la riunione si apre; la freccia a sinistra del nome, Esc o un clic su «Riunioni» nel menu riportano all'elenco.</p>" +
+			"<p class=\"wh\" id=\"s-meet\">La scheda «Riassunti»</p>" +
+			"<p>Una riunione è una conversazione che i sottotitoli hanno salvato in un file: una chiamata, una lezione o un video di più di un minuto. La scheda le mostra tutte, prima le più recenti, e la ricerca in testa all'elenco cerca non solo nei riassunti ma anche nelle conversazioni. Premi una tessera e la riunione si apre; la freccia a sinistra del nome, Esc o un clic su «Riassunti» nel menu riportano all'elenco.</p>" +
 			"<p>Ogni riunione può avere un riassunto: di cosa si è discusso, cosa si è deciso e cosa c'è da fare. Le sue impostazioni stanno sotto l'elenco, nel blocco «Riassunto».</p>" +
 			"<table class=\"hopt\">" +
 			"<tr><td>Scrivi il riassunto</td><td>Il pulsante sulla tessera di una riunione e al suo interno. Se il modello non c'è ancora, l'app chiede se scaricarlo e scrive il riassunto quando il modello è pronto. Più riunioni si mettono in coda, e la croce accanto all'avanzamento ferma il lavoro.</td></tr>" +
@@ -4699,9 +4699,9 @@ func init() {
 		"S_SUBS_TRM_W_TIMEOUT": "silnik nie odpowiedział na czas",
 		"S_SUBS_TRM_W_PORT": "jego port zajmuje inny program",
 		"S_SUBS_TRM_W_EXE": "obok programu brakuje llama-server-gpu.exe",
-		"S_NAV_MEET": "Spotkania",
-		"S_MEET_HINT": "rozmowy dłuższe niż minuta, które napisy zapisały do pliku",
-		"S_MEET_FIND": "Szukaj w spotkaniach…",
+		"S_NAV_MEET": "Podsumowania",
+		"S_MEET_HINT": "rozmów dłuższych niż minuta, które napisy zapisały do pliku",
+		"S_MEET_FIND": "Szukaj podsumowania…",
 		"S_MEET_EMPTY": "Tu pojawią się rozmowy, które napisy zapiszą do pliku.",
 		"S_MEET_SUM": "Podsumowanie",
 		"S_MEET_AUTO": "Pisz podsumowanie zaraz po spotkaniu",
@@ -4719,7 +4719,7 @@ func init() {
 		"S_MEET_RETRY": "Spróbuj ponownie",
 		"S_MEET_REDO": "Napisz od nowa",
 		"S_MEET_DEL": "Usuń spotkanie",
-		"S_MEET_BACK": "Wszystkie spotkania",
+		"S_MEET_BACK": "Wszystkie podsumowania",
 		"S_MEET_STOP": "Zatrzymaj",
 		"S_MEET_FILE": "Otwórz plik transkrypcji",
 		"S_MEET_PLACE": "Pokaż to miejsce rozmowy",
@@ -5463,8 +5463,8 @@ func init() {
 			"<tr><td>Zapisuj transkrypcję</td><td>Każde uruchomienie zapisuje plik tekstowy w folderze transcripts obok programu: pierwszy wiersz z datą, językiem i modelem, potem każdy gotowy wiersz z godziną, o której się zaczął. Dopóki pierwszy wiersz nie jest gotowy, nic nie jest zapisywane. Przy włączonym tłumaczeniu nazwa transkrypcji zawiera original i kod języka mowy, a obok pojawia się drugi plik z translation i kodem języka docelowego, na przykład 2026-11-12_10-18-29_original_EN.txt i 2026-11-12_10-18-29_translation_RU.txt. Wiersz „Folder transkrypcji” pokazuje, gdzie leżą, a przycisk „Otwórz folder” otwiera ten folder.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">Twoi rozmówcy powinni wiedzieć, że ich słowa są zapisywane.</div>" +
-			"<p class=\"wh\" id=\"s-meet\">Zakładka „Spotkania”</p>" +
-			"<p>Spotkanie to rozmowa, którą napisy zapisały do pliku: połączenie, wykład albo film dłuższy niż minuta. Zakładka pokazuje wszystkie, od najnowszych, a wyszukiwanie nad listą szuka nie tylko w podsumowaniach, ale i w samych rozmowach. Kliknij kartę, a spotkanie się otworzy; strzałka po lewej od nazwy, Esc albo kliknięcie „Spotkania” w menu wracają do listy.</p>" +
+			"<p class=\"wh\" id=\"s-meet\">Zakładka „Podsumowania”</p>" +
+			"<p>Spotkanie to rozmowa, którą napisy zapisały do pliku: połączenie, wykład albo film dłuższy niż minuta. Zakładka pokazuje wszystkie, od najnowszych, a wyszukiwanie nad listą szuka nie tylko w podsumowaniach, ale i w samych rozmowach. Kliknij kartę, a spotkanie się otworzy; strzałka po lewej od nazwy, Esc albo kliknięcie „Podsumowania” w menu wracają do listy.</p>" +
 			"<p>Każde spotkanie może dostać podsumowanie: co omówiono, co ustalono i co trzeba zrobić. Jego ustawienia są pod listą, w bloku „Podsumowanie”.</p>" +
 			"<table class=\"hopt\">" +
 			"<tr><td>Napisz podsumowanie</td><td>Przycisk na karcie spotkania i w jego wnętrzu. Jeśli modelu jeszcze nie ma, aplikacja zapyta, czy go pobrać, i napisze podsumowanie, gdy model będzie gotowy. Kilka spotkań ustawia się w kolejce, a krzyżyk obok postępu zatrzymuje pracę.</td></tr>" +
@@ -5810,9 +5810,9 @@ func init() {
 		"S_SUBS_TRM_W_TIMEOUT": "рушій не відповів вчасно",
 		"S_SUBS_TRM_W_PORT": "його порт зайнятий іншою програмою",
 		"S_SUBS_TRM_W_EXE": "поруч із програмою немає llama-server-gpu.exe",
-		"S_NAV_MEET": "Зустрічі",
-		"S_MEET_HINT": "розмови, довші за хвилину, які субтитри зберегли у файл",
-		"S_MEET_FIND": "Знайти в зустрічах…",
+		"S_NAV_MEET": "Підсумки",
+		"S_MEET_HINT": "розмов, довших за хвилину, які субтитри зберегли у файл",
+		"S_MEET_FIND": "Знайти в підсумках…",
 		"S_MEET_EMPTY": "Тут з'являться розмови, які субтитри збережуть у файл.",
 		"S_MEET_SUM": "Підсумок",
 		"S_MEET_AUTO": "Робити підсумок одразу після зустрічі",
@@ -5830,7 +5830,7 @@ func init() {
 		"S_MEET_RETRY": "Спробувати ще раз",
 		"S_MEET_REDO": "Зробити заново",
 		"S_MEET_DEL": "Видалити зустріч",
-		"S_MEET_BACK": "Усі зустрічі",
+		"S_MEET_BACK": "Усі підсумки",
 		"S_MEET_STOP": "Зупинити",
 		"S_MEET_FILE": "Відкрити файл розшифровки",
 		"S_MEET_PLACE": "Показати це місце розмови",
@@ -6575,8 +6575,8 @@ func init() {
 			"<tr><td>Зберігати розшифровку</td><td>Кожен запуск пише текстовий файл у теку transcripts поруч із програмою: перший рядок із датою, мовою і моделлю, далі кожен готовий рядок із часом, коли він почався. Поки перший рядок не готовий, нічого не пишеться. Коли переклад увімкнено, у назві розшифровки стоять original і код мови мовлення, а поруч з'являється другий файл, із translation і кодом мови перекладу, наприклад 2026-11-12_10-18-29_original_EN.txt і 2026-11-12_10-18-29_translation_RU.txt. Рядок «Тека розшифровок» показує, де вони лежать, а кнопка «Відкрити теку» відкриває цю папку.</td></tr>" +
 			"</table>" +
 			"<div class=\"hwarn\">Співрозмовники мають знати, що їхнє мовлення записується текстом.</div>" +
-			"<p class=\"wh\" id=\"s-meet\">Вкладка «Зустрічі»</p>" +
-			"<p>Зустріч — це розмова, яку субтитри зберегли у файл: дзвінок, лекція або відео, довше за хвилину. Вкладка показує їх усі, від нових до старих, і пошук біля заголовка списку шукає не тільки в підсумках, а й у самих розмовах. Натисніть на картку, і зустріч відкриється; стрілка ліворуч від назви, Esc або натискання на «Зустрічі» в меню повертають до списку.</p>" +
+			"<p class=\"wh\" id=\"s-meet\">Вкладка «Підсумки»</p>" +
+			"<p>Зустріч — це розмова, яку субтитри зберегли у файл: дзвінок, лекція або відео, довше за хвилину. Вкладка показує їх усі, від нових до старих, і пошук біля заголовка списку шукає не тільки в підсумках, а й у самих розмовах. Натисніть на картку, і зустріч відкриється; стрілка ліворуч від назви, Esc або натискання на «Підсумки» в меню повертають до списку.</p>" +
 			"<p>Для будь-якої зустрічі можна отримати підсумок: що обговорили, що вирішили й що треба зробити. Налаштування підсумку стоять під списком, у блоці «Підсумок».</p>" +
 			"<table class=\"hopt\">" +
 			"<tr><td>Зробити підсумок</td><td>Кнопка на картці зустрічі та всередині неї. Якщо моделі ще немає, програма запитає, чи завантажити її, і напише підсумок, коли модель буде готова. Кілька зустрічей стають у чергу, хрестик поруч із ходом роботи зупиняє її.</td></tr>" +
