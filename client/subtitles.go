@@ -557,7 +557,7 @@ func (r *subRun) finishLine(at time.Time, text string, t *subTarget) {
 		at = time.Now()
 	}
 	ln := r.board.Add(at, text)
-	log.Printf("subtitles: line %q", text)
+	log.Print(subtitles.LineLog(text, r.opts.logLive))
 	r.files.Original(cfg.SubtitlesSave, t.lang, t.name, translationTarget(cfg, t) != "", subtitles.Entry(ln.Start, ln.Text))
 }
 
