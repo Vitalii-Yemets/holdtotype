@@ -1,12 +1,11 @@
 package main
 
 import (
-	"strings"
-
 	"fmt"
 	"sync/atomic"
 
 	"holdtotype/internal/appid"
+	"holdtotype/internal/settingspage"
 )
 
 var procGetUserDefaultUILanguage = kernel32.NewProc("GetUserDefaultUILanguage")
@@ -60,20 +59,7 @@ func lang() string {
 	return "en"
 }
 
-var nameReplacer = strings.NewReplacer(
-	"{app}", appid.Name,
-	"{exe}", appid.Exe,
-	"{setup}", appid.SetupExe,
-	"{log}", appid.LogFile,
-	"{zip}", appid.Portable,
-)
-
-func expandName(s string) string {
-	if !strings.ContainsRune(s, '{') {
-		return s
-	}
-	return nameReplacer.Replace(s)
-}
+func expandName(s string) string { return appid.Expand(s) }
 
 func tr(key string) string {
 	if s, ok := msgs[lang()][key]; ok {
@@ -89,12 +75,7 @@ func trf(key string, args ...any) string {
 	return fmt.Sprintf(tr(key), args...)
 }
 
-func strS(key string) string {
-	if v := settingsStrings[lang()][key]; v != "" {
-		return expandName(v)
-	}
-	return expandName(settingsStrings["en"][key])
-}
+func strS(key string) string { return settingspage.Text(settingsStrings, lang(), key) }
 
 var msgs = map[string]map[string]string{
 	"ru": {

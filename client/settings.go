@@ -34,6 +34,7 @@ import (
 
 	"holdtotype/internal/appid"
 	"holdtotype/internal/plexfont"
+	"holdtotype/internal/settingspage"
 	"holdtotype/internal/subtitles"
 	"holdtotype/internal/theme"
 )
@@ -64,9 +65,13 @@ func tryCreateWebView(width, height int) (w webview.WebView) {
 		}
 	}()
 	_ = os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", webviewBgHex())
+	data := filepath.Join(os.TempDir(), appid.TempDirName("webview", os.Getpid()))
+	if pageChecking != nil {
+		data = pageChecking.data
+	}
 	return webview.NewWithOptions(webview.WebViewOptions{
-		DataPath:  filepath.Join(os.TempDir(), appid.TempDirName("webview", os.Getpid())),
-		AutoFocus: true,
+		DataPath:  data,
+		AutoFocus: pageChecking == nil,
 		WindowOptions: webview.WindowOptions{
 			Title:  strS("S_TITLE"),
 			Width:  uint(width),
@@ -252,11 +257,20 @@ func (a *App) settingsThread(tab string, attempt int) {
 			winW, winH = c.SettingsW, c.SettingsH
 		}
 		lastWndW, lastWndH = 0, 0
-		undress := dressNewWebViewWindow()
+		var undress func()
+		if pageChecking != nil {
+			undress = pageChecking.hide()
+		} else {
+			undress = dressNewWebViewWindow()
+		}
 		w := createWebView(winW, winH)
 		undress()
 		if w == nil {
 			log.Printf("WebView2 is unavailable")
+			if pageChecking != nil {
+				pageChecking.unhook()
+				return
+			}
 			if tab == "about" {
 				showAbout(a.snapshot())
 				return
@@ -269,6 +283,11 @@ func (a *App) settingsThread(tab string, attempt int) {
 
 		hwnd := uintptr(w.Window())
 		procShowWindow.Call(hwnd, 0)
+		fonts := plexfont.Script()
+		if pageChecking != nil {
+			fonts = pageChecking.fontScript(fonts)
+		}
+		w.Init(fonts)
 		_ = w.Bind("appMin", func() {
 			procShowWindow.Call(hwnd, 6)
 		})
@@ -667,6 +686,9 @@ func (a *App) settingsThread(tab string, attempt int) {
 		})
 		_ = w.Bind("appJSError", func(msg string) {
 			log.Printf("settings page error: %s", msg)
+			if pageChecking != nil {
+				pageChecking.jsError(msg)
+			}
 		})
 		_ = w.Bind("appReload", func(tabName string) {
 			w.Dispatch(func() {
@@ -802,14 +824,23 @@ func (a *App) settingsThread(tab string, attempt int) {
 			}
 			w.Dispatch(func() { revealWindowCentered(hwnd, winW, winH) })
 		}
-		_ = w.Bind("appReady", reveal)
-		go func() {
-			time.Sleep(2 * time.Second)
-			reveal()
-		}()
-		w.SetHtml(settingsHTML(a.snapshot(), tab))
+		html := settingsHTML(a.snapshot(), tab)
+		if pageChecking != nil {
+			html = pageChecking.watch(w, hwnd, html)
+		} else {
+			_ = w.Bind("appReady", reveal)
+			go func() {
+				time.Sleep(2 * time.Second)
+				reveal()
+			}()
+		}
+		w.SetHtml(html)
 		w.Run()
 		log.Printf("openSettings: the window is closed")
+		if pageChecking != nil {
+			pageChecking.unhook()
+			return
+		}
 		savedDPI := dpiFor(settingsHwnd.Load())
 		if savedDPI < 72 {
 			savedDPI = 96
@@ -1302,7 +1333,6 @@ func settingsHTML(cfg *Config, tab string) string {
 	}
 	cfgJSON, _ := json.Marshal(cfgMap)
 
-	str := strS
 	lMap := map[string]string{"nohot": "—"}
 	for jsKey, sKey := range map[string]string{
 		"dl": "S_DL", "del": "S_DEL", "mdlready": "S_MODEL_READY", "add": "S_PROF_ADD",
@@ -1470,22 +1500,15 @@ func settingsHTML(cfg *Config, tab string) string {
 		"statspcustom": "S_STATS_PCUSTOM", "statsbyday": "S_STATS_BYDAY", "statsbyweek": "S_STATS_BYWEEK", "statsbymonth": "S_STATS_BYMONTH", "statsweekhint": "S_STATS_BYWEEK_HINT",
 		"statsfroma": "S_STATS_FROM_A", "statstoa": "S_STATS_TO_A", "statscal": "S_STATS_CAL", "statscalprev": "S_STATS_CAL_PREV", "statscalnext": "S_STATS_CAL_NEXT", "statscaltoday": "S_STATS_CAL_TODAY", "statsweektip": "S_STATS_WEEK_TIP",
 	} {
-		lMap[jsKey] = str(sKey)
+		lMap[jsKey] = sKey
 	}
 	lJSON, _ := json.Marshal(lMap)
 
-	pairs := []string{"{{CFG}}", string(cfgJSON), "{{L_JSON}}", string(lJSON), "{{APP}}", appid.Name,
-		"{{SKIN}}", cfg.Skin,
-		"{{THEME_VARS}}", theme.Current(cfg.Skin, cfg.Theme).CSSVars(), "{{THEME_LIST}}", skinListJSON(), "{{FONT_FACE}}", plexfont.FaceCSS()}
-	remote := sttRemoteURL(cfg) != ""
-	for k := range settingsStrings["en"] {
-		v := str(k)
-		if k == "S_ABOUT_HTML" && remote {
-			v += `<p class="warn">` + str("S_REMOTE_ABOUT") + `</p>`
-		}
-		pairs = append(pairs, "{{"+k+"}}", v)
-	}
-	return strings.NewReplacer(pairs...).Replace(settingsPage)
+	return settingspage.HTML(settingspage.Input{
+		Page: settingsPage, Lang: lang(), Strings: settingsStrings, L: lJSON, Cfg: cfgJSON,
+		Skin: cfg.Skin, ThemeVars: theme.Current(cfg.Skin, cfg.Theme).CSSVars(), ThemeList: theme.ListJSON(),
+		Remote: sttRemoteURL(cfg) != "",
+	})
 }
 
 const settingsPage = `<!DOCTYPE html>

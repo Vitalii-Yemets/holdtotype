@@ -3,6 +3,7 @@ package plexfont
 import (
 	_ "embed"
 	"encoding/base64"
+	"encoding/json"
 	"strings"
 	"sync"
 )
@@ -59,4 +60,17 @@ func FaceCSS() string {
 		css = b.String()
 	})
 	return css
+}
+
+var (
+	scriptOnce sync.Once
+	script     string
+)
+
+func Script() string {
+	scriptOnce.Do(func() {
+		css, _ := json.Marshal(FaceCSS())
+		script = "(()=>{if(window.top!==window)return;const s=new CSSStyleSheet();s.replaceSync(" + string(css) + ");document.adoptedStyleSheets=[...document.adoptedStyleSheets,s];})();"
+	})
+	return script
 }

@@ -701,6 +701,9 @@ func main() {
 			runSubcheck(os.Args[1:][i+1:])
 			return
 		}
+		if arg == "-pagecheck" {
+			os.Exit(runPageCheck(os.Args[1:][i+1:]))
+		}
 		if arg == "-meetcheck" {
 			runMeetCheck(os.Args[1:][i+1:])
 			return

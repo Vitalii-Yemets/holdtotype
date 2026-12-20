@@ -66,3 +66,13 @@ func TestFaceCSSIsBuiltOnce(t *testing.T) {
 		t.Error("FaceCSS() built two different strings")
 	}
 }
+
+func TestScriptCarriesEveryFace(t *testing.T) {
+	s := Script()
+	if n := strings.Count(s, "@font-face"); n != 4 {
+		t.Fatalf("the document script carries %d font faces, want four", n)
+	}
+	if !strings.Contains(s, "adoptedStyleSheets") || !strings.HasPrefix(s, "(()=>{") {
+		t.Fatalf("the document script does not add a style sheet: %.80s", s)
+	}
+}
